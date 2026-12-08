@@ -1,0 +1,40 @@
+[
+  [
+    "ACR",
+    "Azure Consumed Revenue Actual",
+    "Azure Consumed Revenue Actual MTD",
+    "Azure Consumed Revenue MTD"
+  ],
+  [
+    "ACR Plan",
+    "Azure Consumed Revenue Budget"
+  ],
+  [
+    "Fiscal Month Short",
+    "Fiscal Month"
+  ],
+  [
+    "Custom Summary Sub Segment",
+    "Field Super Summary Segment"
+  ],
+  [
+    "Strategic Pillar",
+    "Super Strategic Pillar",
+    "GP Name",
+    "Sub Strategic Pillar"
+  ],
+  [
+    "Association Type",
+    "AssociationName",
+    "Partner Attribution Type"
+  ],
+  [
+    "Distributor PartnerOne Name",
+    "PartnerOne Name (Distributor)"
+  ],
+  [
+    "GCA Combined ($100)",
+    "Azure GCA MTD",
+    "GCA Combined"
+  ]
+]

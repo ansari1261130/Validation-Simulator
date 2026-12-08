@@ -1,0 +1,568 @@
+{
+  "version": 2,
+  "sides": {
+    "A": {
+      "label": "Model A (demo)",
+      "server": "demo:ours",
+      "catalog": "PAF Reporting (demo)"
+    },
+    "B": {
+      "label": "GPSHUBAS (demo)",
+      "server": "demo:gpshub",
+      "catalog": "GPSHUB (demo)"
+    }
+  },
+  "sections": [
+    {
+      "id": "section-mvv8p6d6-1",
+      "name": "Field Geography",
+      "layout": {
+        "filters": [
+          {
+            "id": "pmvv8p6wi1",
+            "label": "Fiscal month",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Date",
+                "name": "Fiscal Month Short"
+              }
+            ],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Date",
+                "name": "Fiscal Month"
+              }
+            ],
+            "valueMap": {
+              "July, 2026": "FY27 Jul",
+              "August, 2026": "FY27 Aug",
+              "September, 2026": "FY27 Sep",
+              "October, 2026": "FY27 Oct"
+            },
+            "filter": {
+              "A": {
+                "values": [
+                  "FY27 Jul",
+                  "FY27 Aug"
+                ],
+                "type": "string"
+              },
+              "B": {
+                "values": [
+                  "July, 2026",
+                  "August, 2026"
+                ],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          },
+          {
+            "id": "pmvv8p6wi2",
+            "label": "Custom Partner Segment",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Custom Partner Segment"
+              }
+            ],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Custom Partner Segment"
+              }
+            ],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [
+                  "Channel Managed"
+                ],
+                "type": "string"
+              },
+              "B": {
+                "values": [
+                  "Channel Managed"
+                ],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          },
+          {
+            "id": "pmvv8p6wi3",
+            "label": "Is CSP",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Is CSP"
+              }
+            ],
+            "B": [],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [
+                  "Yes"
+                ],
+                "type": "string"
+              },
+              "B": {
+                "values": [],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          },
+          {
+            "id": "pmvv8p6wi4",
+            "label": "Partner Attribution Type",
+            "A": [],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Partner Attribution Type"
+              }
+            ],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [],
+                "type": "string"
+              },
+              "B": {
+                "values": [
+                  "CSP Tier 1"
+                ],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          }
+        ],
+        "cols": [],
+        "rows": [
+          {
+            "id": "pmvv8p6wi5",
+            "label": "Field unit",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Field",
+                "name": "Field Accountability Unit"
+              }
+            ],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Geography - Field Geography",
+                "name": "Field Geography Area"
+              },
+              {
+                "kind": "column",
+                "table": "Segment",
+                "name": "Field Super Summary Segment"
+              }
+            ],
+            "valueMap": {
+              "UK & Ireland | SME&C - SMB": "UK & Ireland - SMB",
+              "UK & Ireland | SME&C - Corporate": "UK & Ireland - SME&C-C",
+              "UK & Ireland | Enterprise": "UK & Ireland - Enterprise",
+              "France | SME&C - SMB": "France - SMB",
+              "France | SME&C - Corporate": "France - SME&C-C",
+              "France | Enterprise": "France - Enterprise",
+              "Germany | SME&C - SMB": "Germany - SMB",
+              "Germany | SME&C - Corporate": "Germany - SME&C-C",
+              "Germany | Enterprise": "Germany - Enterprise"
+            },
+            "filter": {
+              "A": {
+                "values": [],
+                "type": "string"
+              },
+              "B": {
+                "values": [],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          },
+          {
+            "id": "pmvv8p6wi6",
+            "label": "PartnerOne Name",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "PartnerOne Name"
+              }
+            ],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Reporting PartnerOne",
+                "name": "PartnerOne Name"
+              }
+            ],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [],
+                "type": "string"
+              },
+              "B": {
+                "values": [],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          }
+        ],
+        "values": [
+          {
+            "id": "pmvv8p6wi7",
+            "label": "ACR",
+            "A": [
+              {
+                "kind": "measure",
+                "table": "Reporting Measures",
+                "name": "ACR"
+              }
+            ],
+            "B": [
+              {
+                "kind": "measure",
+                "table": "Measures",
+                "name": "Azure Consumed Revenue Actual"
+              }
+            ],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [],
+                "type": "string"
+              },
+              "B": {
+                "values": [],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          }
+        ],
+        "pivotFilters": [],
+        "pivotSort": []
+      },
+      "opts": {
+        "okPct": 0.1,
+        "failPct": 1,
+        "maxRows": 50000
+      }
+    },
+    {
+      "id": "section-mvv8p75e-2",
+      "name": "Segment",
+      "layout": {
+        "filters": [
+          {
+            "id": "pmvv8p6wi1",
+            "label": "Fiscal month",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Date",
+                "name": "Fiscal Month Short"
+              }
+            ],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Date",
+                "name": "Fiscal Month"
+              }
+            ],
+            "valueMap": {
+              "July, 2026": "FY27 Jul",
+              "August, 2026": "FY27 Aug",
+              "September, 2026": "FY27 Sep",
+              "October, 2026": "FY27 Oct"
+            },
+            "filter": {
+              "A": {
+                "values": [
+                  "FY27 Jul",
+                  "FY27 Aug"
+                ],
+                "type": "string"
+              },
+              "B": {
+                "values": [
+                  "July, 2026",
+                  "August, 2026"
+                ],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          },
+          {
+            "id": "pmvv8p6wi2",
+            "label": "Custom Partner Segment",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Custom Partner Segment"
+              }
+            ],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Custom Partner Segment"
+              }
+            ],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [
+                  "Channel Managed"
+                ],
+                "type": "string"
+              },
+              "B": {
+                "values": [
+                  "Channel Managed"
+                ],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          },
+          {
+            "id": "pmvv8p6wi3",
+            "label": "Is CSP",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Is CSP"
+              }
+            ],
+            "B": [],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [
+                  "Yes"
+                ],
+                "type": "string"
+              },
+              "B": {
+                "values": [],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          },
+          {
+            "id": "pmvv8p6wi4",
+            "label": "Partner Attribution Type",
+            "A": [],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Partner Attribution Type"
+              }
+            ],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [],
+                "type": "string"
+              },
+              "B": {
+                "values": [
+                  "CSP Tier 1"
+                ],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          }
+        ],
+        "cols": [],
+        "rows": [
+          {
+            "id": "pmvv8tku28",
+            "label": "Custom Partner Segment",
+            "A": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Custom Partner Segment"
+              }
+            ],
+            "B": [
+              {
+                "kind": "column",
+                "table": "Partner",
+                "name": "Custom Partner Segment"
+              }
+            ],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [],
+                "type": "string"
+              },
+              "B": {
+                "values": [],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": true
+            }
+          }
+        ],
+        "values": [
+          {
+            "id": "pmvv8p6wi7",
+            "label": "ACR",
+            "A": [
+              {
+                "kind": "measure",
+                "table": "Reporting Measures",
+                "name": "ACR"
+              }
+            ],
+            "B": [
+              {
+                "kind": "measure",
+                "table": "Measures",
+                "name": "Azure Consumed Revenue Actual"
+              }
+            ],
+            "valueMap": {},
+            "filter": {
+              "A": {
+                "values": [],
+                "type": "string"
+              },
+              "B": {
+                "values": [],
+                "type": "string"
+              }
+            },
+            "selections": {
+              "A": {},
+              "B": {}
+            },
+            "auto": {
+              "A": false,
+              "B": false
+            }
+          }
+        ],
+        "pivotFilters": [],
+        "pivotSort": []
+      },
+      "opts": {
+        "okPct": 0.1,
+        "failPct": 1,
+        "maxRows": 50000
+      }
+    }
+  ],
+  "activeSectionId": "section-mvv8p75e-2"
+}

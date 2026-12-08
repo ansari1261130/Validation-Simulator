@@ -1,0 +1,12 @@
+{
+  "A": {
+    "label": "Model A",
+    "server": "powerbi://api.powerbi.com/v1.0/myorg/AMP-DSEO-SMC-PA-Report-Prod",
+    "catalog": ""
+  },
+  "B": {
+    "label": "GPSHUBAS",
+    "server": "GPSHUBAS",
+    "catalog": "GPSHUB"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "name": "validation-simulator",
+  "displayName": "Validation Simulator",
+  "version": "1.0.9",
+  "description": "Compare pivot results, CSV/XLSX files, semantic models, notebooks and Fabric pipeline definitions.",
+  "publisher": "mohd-azam-ansari",
+  "private": false,
+  "main": "./dist/extension.js",
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=22.2"
+  },
+  "categories": [
+    "Data Science",
+    "Visualization",
+    "Other"
+  ],
+  "icon": "resources/extension_icon.png",
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:validationSimulator.open",
+    "onCommand:validationSimulator.openPivot",
+    "onCommand:validationSimulator.openFiles",
+    "onCommand:validationSimulator.openSemantic",
+    "onCommand:validationSimulator.openNotebooks",
+    "onCommand:validationSimulator.openPipelines",
+    "onCommand:validationSimulator.start",
+    "onCommand:validationSimulator.stop",
+    "onCommand:validationSimulator.checkPrerequisites",
+    "onCommand:validationSimulator.showDashboard",
+    "onView:validationSimulator.sidebar"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "validationSimulator",
+          "title": "Validation Simulator",
+          "icon": "resources/icon.png"
+        }
+      ]
+    },
+    "views": {
+      "validationSimulator": [
+        {
+          "type": "webview",
+          "id": "validationSimulator.sidebar",
+          "name": "Validation Simulator",
+          "contextualTitle": "Validation Simulator"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "validationSimulator.open",
+        "title": "Validation Simulator: Open Utility"
+      },
+      {
+        "command": "validationSimulator.openPivot",
+        "title": "Validation Simulator: Open Pivot Validation"
+      },
+      {
+        "command": "validationSimulator.openFiles",
+        "title": "Validation Simulator: Open Excel / CSV Comparison"
+      },
+      {
+        "command": "validationSimulator.openSemantic",
+        "title": "Validation Simulator: Open Semantic Model Comparison"
+      },
+      {
+        "command": "validationSimulator.openNotebooks",
+        "title": "Validation Simulator: Open Notebook Comparison"
+      },
+      {
+        "command": "validationSimulator.openPipelines",
+        "title": "Validation Simulator: Open Pipeline Comparison"
+      },
+      {
+        "command": "validationSimulator.start",
+        "title": "Validation Simulator: Start Server"
+      },
+      {
+        "command": "validationSimulator.stop",
+        "title": "Validation Simulator: Stop Server"
+      },
+      {
+        "command": "validationSimulator.checkPrerequisites",
+        "title": "Validation Simulator: Check Prerequisites"
+      },
+      {
+        "command": "validationSimulator.showDashboard",
+        "title": "Validation Simulator: Show Dashboard"
+      }
+    ],
+    "configuration": {
+      "title": "Validation Simulator",
+      "properties": {
+        "validationSimulator.port": {
+          "type": "number",
+          "default": 5179,
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "Loopback port used by the local Validation Simulator server."
+        },
+        "validationSimulator.openInBrowser": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the utility in the default browser after starting it."
+        },
+        "validationSimulator.nodePath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to the Node.js executable. Leave empty to use Node.js from PATH."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "start": "node --use-system-ca server.js",
+    "compile": "tsc -p . && npm run build:ui",
+    "build:ui": "esbuild src/connection-cards.jsx --bundle --minify --outfile=public/connection-cards.js",
+    "watch": "tsc -watch -p .",
+    "test": "node test/run-tests.js && node test/workflow-tests.js && node test/diagnose-tests.js && node --test test/file-comparison.test.js test/model-comparison.test.js test/notebook-comparison.test.js test/dashboard.test.js",
+    "package": "npm run compile && npx --yes @vscode/vsce package",
+    "vscode:prepublish": "npm run compile"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "cytoscape": "^3.35.0",
+    "cytoscape-dagre": "^4.1.0",
+    "diff": "^8.0.2",
+    "exceljs": "^4.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "@types/node": "^22.15.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.8.3"
+  }
+}

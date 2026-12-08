@@ -1,0 +1,13 @@
+.git/**
+.github/**
+.vscode/**
+src/**
+test/**
+*.test.js
+*.pdf
+DOCUMENTATION.md
+DOCUMENTATION.pdf
+generated-image-*.png
+Start-ValidationSimulator.cmd
+node_modules/.cache/**
+dist/**/*.map

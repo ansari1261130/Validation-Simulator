@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Validation Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">⇄</span>
+      <div>
+        <h1>Validation Simulator</h1>
+        <div class="sub">Data, files and model definitions - compare and export</div>
+      </div>
+    </div>
+    <div class="actions" id="modelActions">
+      <button id="btnDemo" class="ghost" title="Load two offline demo models and a sample layout">Try demo</button>
+      <button id="btnSave" class="ghost">Export JSON</button>
+      <button id="btnLoad" class="ghost">Import JSON</button>
+      <button id="btnClear" class="ghost" title="Clear the builder and results; keep connections and session exports">Clear</button>
+      <button id="btnReset" class="ghost" title="Reset connections and start a new session">Reset</button>
+      <input type="file" id="fileLoad" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <nav class="module-nav" aria-label="Validation module">
+    <button id="navModels" aria-pressed="true" aria-controls="modelModule" class="active">Pivot Validation</button>
+    <button id="navFiles" aria-pressed="false" aria-controls="fileModule">Excel / CSV Comparison</button>
+    <button id="navSemantic" aria-pressed="false" aria-controls="semanticModule">Semantic Model Comparison</button>
+    <button id="navNotebooks" aria-pressed="false" aria-controls="notebookModule">Notebook Comparison</button>
+    <button id="navPipelines" aria-pressed="false" aria-controls="pipelineModule">Pipeline Comparison</button>
+  </nav>
+
+  <main id="modelModule">
+    <section class="card sections-card" aria-label="Validation sections" hidden>
+      <div class="section-toolbar">
+        <h2>Validation sections</h2>
+        <span class="spacer"></span>
+        <button id="btnExportAll" class="primary" disabled>Export All</button>
+      </div>
+      <p class="muted">Each saved pivot is its own section with its own grain, filters and result. Build a pivot, generate it, then use <strong>Add to validation sections</strong> above the results; <strong>Open</strong> a section to edit it. After importing a JSON, type the Fiscal Month below and generate every section at once, then export them all into one workbook.</p>
+      <div id="validationSections"></div>
+      <div class="month-bar" hidden>
+        <div class="month-head">
+          <span class="month-title">Fiscal Month &amp; generation</span>
+          <span class="muted">Type the month once for both models, choose which sections it applies to, then generate. Sections are grouped by their Fiscal Month so different months never mix; each group can be generated or exported on its own, or use <strong>Export All</strong>. Tick <strong>Keep the existing sections</strong> to add the new month as separate sections instead of replacing the old ones.</span>
+        </div>
+        <div id="monthFields"></div>
+        <div class="month-scope">
+          <label class="month-side"><span>Apply to</span><select id="monthScope" aria-label="Sections the Fiscal Month applies to"></select></label>
+          <label class="month-keep"><input type="checkbox" id="monthKeep"> Keep the existing sections and add new ones for this month</label>
+        </div>
+        <div id="monthError" class="mapping-error" role="alert"></div>
+        <div class="month-actions">
+          <button id="btnGenerateAll" class="primary">Generate all sections</button>
+          <span id="genSummary" class="muted" aria-live="polite"></span>
+        </div>
+        <div id="genProgress" class="gen-progress"></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2><span class="step">1</span> Connect to both models</h2>
+      <div class="grid2" id="connCards"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span> Build the pivot <span class="hint">Drag fields from either model into Filters, Columns, Rows, Values — or use the F / C / R / V buttons. Each item is a <b>pair</b>: the field in your model and its counterpart in the other.</span></h2>
+      <div class="builder">
+        <aside id="fieldPanel"></aside>
+        <div id="areas" class="areas"></div>
+      </div>
+    </section>
+
+    <section class="card runbar">
+      <h2><span class="step">3</span> Compare</h2>
+      <div class="runrow">
+        <label>OK within <input id="okPct" type="number" min="0" step="0.01" value="0.1"> %</label>
+        <label>Fail above <input id="failPct" type="number" min="0" step="0.1" value="1"> %</label>
+        <label>Max rows / query <input id="maxRows" type="number" min="100" step="1000" value="50000"></label>
+        <span class="spacer"></span>
+        <span id="runMsg" class="muted"></span>
+        <button id="btnRun" class="primary">Generate pivots &amp; compare</button>
+      </div>
+      <div class="sessionbar">
+        <span id="exportSessionInfo" class="muted" aria-live="polite">No grains saved in this session.</span>
+        <button id="btnExportSession" disabled>Export grain history</button>
+      </div>
+    </section>
+
+    <section class="card" id="results" hidden></section>
+  </main>
+
+  <main id="fileModule" hidden>
+    <section class="card">
+      <h2>Excel / CSV Comparison</h2>
+      <p>Upload two files, then compare all columns, map selected columns, or compare specific values. Select key columns to align records. Automatic column matching is exact, including case and spaces.</p>
+      <p class="muted">Files stay on this computer (browser and localhost server). Up to 25 MB per file, 100,000 records and 2,000,000 cells per workbook. CSV must be UTF-8. XLSX uses its first row as headers and cached formula results; legacy .xls is not supported.</p>
+      <fieldset id="fileControls" class="file-controls">
+        <legend class="sr-only">File comparison settings</legend>
+        <div class="grid2" id="fileUploads"></div>
+        <div id="fileCriteria"></div>
+      </fieldset>
+      <div id="fileError" class="mapping-error" role="alert"></div>
+      <div id="fileProgress" class="muted" role="status"></div>
+    </section>
+    <section class="card" id="fileResults" hidden></section>
+  </main>
+
+  <main id="semanticModule" hidden>
+    <section class="card">
+      <h2>Semantic Model Comparison</h2>
+      <p>Compare measure DAX, business descriptions and metadata. Connect each model independently or upload BIM files. Read-only: neither source model is changed.</p>
+      <p class="muted">Exact full measure names are matched, including hidden measures. Whitespace/comments outside quoted DAX content are classified separately from token changes. This is definition comparison, not proof of equivalent business logic or data. Live definitions require appropriate metadata permissions; use BIM if the service does not expose expressions.</p>
+      <div id="semanticConnections" class="grid2"></div>
+      <div class="file-run"><button id="btnCompareModels" class="primary" disabled>Compare model definitions</button></div>
+      <div id="semanticError" class="mapping-error" role="alert"></div>
+    </section>
+    <section id="semanticResults" class="card" hidden></section>
+  </main>
+
+  <main id="notebookModule" hidden>
+    <section class="card">
+      <h2>Notebook Comparison</h2>
+      <p>Connect Source and Target independently to Microsoft Fabric workspaces, local folders or offline notebook uploads. Find missing notebooks in either direction, then use Show Notebooks to see changed cells or the whole notebook with colored changes and lakehouse details. Read-only: notebooks are never executed or modified.</p>
+      <p class="muted">Folder scopes include all subfolders. Use Browse folders to select Workspace > Folder > Subfolder, or enter a full folder path. Workspace/folder links are supported; legacy Power BI folder IDs may require selecting the folder from the hierarchy. Matches use notebook names, not folder names; duplicate names require manual pairing. Local/uploaded files: .ipynb and .py (2 MB each). Uploads stay in memory and can be compared with any other source type. Fabric requires Notebook.ReadWrite.All or Item.ReadWrite.All to read definitions; lakehouse-name lookups require lakehouse read permissions.</p>
+      <div id="notebookConnections" class="grid2"></div>
+      <div class="file-run"><button id="btnCompareNotebooks" class="primary" disabled>Compare notebook inventories</button></div>
+      <div id="notebookError" class="mapping-error" role="alert"></div>
+    </section>
+    <section id="notebookResults" class="card" hidden></section>
+    <section id="notebookDiff" class="card" hidden></section>
+  </main>
+
+  <main id="pipelineModule" hidden>
+    <section class="card">
+      <h2>Pipeline Comparison</h2>
+      <p>Compare Microsoft Fabric Data Factory pipeline definitions between Source and Target workspaces. Match by pipeline name, find missing pipelines and check activities and settings for synchronization. Read-only: no pipelines are executed or changed.</p>
+      <p class="muted">Browse the workspace folder hierarchy or enter a folder path/link. Folder scopes include all subfolders. Definition access requires DataPipeline.ReadWrite.All or Item.ReadWrite.All. Reference IDs and all settings are compared as configured; different environment references are reported as changes.</p>
+      <div id="pipelineConnections" class="grid2"></div>
+      <div class="file-run"><button id="btnComparePipelines" class="primary" disabled>Compare pipeline inventories</button></div>
+      <div id="pipelineError" class="mapping-error" role="alert"></div>
+    </section>
+    <section id="pipelineResults" class="card" hidden></section>
+    <section id="pipelineDiff" class="card" hidden></section>
+  </main>
+
+  <dialog id="dlg"></dialog>
+  <div id="toasts"></div>
+  <script src="compare.js"></script>
+  <script src="pivot.js"></script>
+  <script src="configuration.js"></script>
+  <script src="aliases.js"></script>
+  <script src="setup-help.js"></script>
+  <script src="bulk-filter.js"></script>
+  <script src="file-compare.js"></script>
+  <script src="model-compare.js"></script>
+  <script src="connection-cards.js"></script>
+  <script src="core.js"></script>
+  <script src="builder.js"></script>
+  <script src="results.js"></script>
+  <script src="pivot-ui.js"></script>
+  <script src="sections.js"></script>
+  <script src="month-bar.js"></script>
+  <script src="main.js"></script>
+  <script src="file-ui.js"></script>
+  <script src="semantic-ui.js"></script>
+  <script src="notebook-ui.js"></script>
+  <script src="modules.js"></script>
+</body>
+</html>
