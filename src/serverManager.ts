@@ -2,6 +2,7 @@ import * as http from 'http';
 import * as vscode from 'vscode';
 import { ChildProcess, spawn } from 'child_process';
 import * as path from 'path';
+import { stat } from 'fs/promises';
 
 export class ServerManager implements vscode.Disposable {
     private process: ChildProcess | undefined;
@@ -68,7 +69,12 @@ export class ServerManager implements vscode.Disposable {
     }
 
     public getPort(): number {
-        return vscode.workspace.getConfiguration('validationSimulator').get<number>('port', 5179);
+        const config = vscode.workspace.getConfiguration('validationSimulator');
+        return this.getSpringJar() ? config.get<number>('springPort', 8080) : config.get<number>('port', 5179);
+    }
+
+    private getSpringJar(): string {
+        return vscode.workspace.getConfiguration('validationSimulator').get<string>('springBootJar', '').trim();
     }
 
     private getNodeExecutable(): string {
@@ -78,12 +84,26 @@ export class ServerManager implements vscode.Disposable {
 
     private async startProcess(): Promise<boolean> {
         const port = this.getPort();
-        const nodeExecutable = this.getNodeExecutable();
-        const serverPath = path.join(this.extensionRoot, 'server.js');
+        const config = vscode.workspace.getConfiguration('validationSimulator');
+        const jar = this.getSpringJar();
+        const spring = Boolean(jar);
+        if (spring && (!path.isAbsolute(jar) || !jar.toLowerCase().endsWith('.jar')
+                || !await stat(jar).then((file) => file.isFile(), () => false))) {
+            void vscode.window.showErrorMessage('Configure validationSimulator.springBootJar with the absolute path to the packaged backend.');
+            return false;
+        }
+        const javaName = process.platform === 'win32' ? 'java.exe' : 'java';
+        const executable = spring
+            ? config.get<string>('javaPath', '').trim() || (process.env.JAVA_HOME
+                ? path.join(process.env.JAVA_HOME, 'bin', javaName) : javaName)
+            : this.getNodeExecutable();
+        const args = spring
+            ? ['-jar', jar, '--spring.profiles.active=local', '--server.address=127.0.0.1', `--server.port=${port}`]
+            : ['--use-system-ca', path.join(this.extensionRoot, 'server.js')];
         const env = { ...process.env, PORT: String(port) };
 
-        this.output.appendLine(`Starting Validation Simulator at ${this.getUrl()} using ${nodeExecutable}`);
-        const child = spawn(nodeExecutable, ['--use-system-ca', serverPath], {
+        this.output.appendLine(`Starting Validation Simulator at ${this.getUrl()} using ${spring ? 'Spring Boot' : 'Node.js'}`);
+        const child = spawn(executable, args, {
             cwd: this.extensionRoot,
             env,
             windowsHide: true,
@@ -95,23 +115,29 @@ export class ServerManager implements vscode.Disposable {
         child.stderr?.on('data', (data) => this.output.append(data.toString()));
         child.on('error', (error) => {
             this.output.appendLine(`Server process error: ${error.message}`);
+            const setting = spring ? 'validationSimulator.javaPath' : 'validationSimulator.nodePath';
             void vscode.window.showErrorMessage(
-                `Could not start Validation Simulator: ${error.message}. Configure validationSimulator.nodePath if Node.js is not on PATH.`,
+                `Could not start Validation Simulator: ${error.message}. Check ${setting}.`,
                 'Open Settings'
             ).then((selection) => {
                 if (selection === 'Open Settings') {
-                    void vscode.commands.executeCommand('workbench.action.openSettings', 'validationSimulator.nodePath');
+                    void vscode.commands.executeCommand('workbench.action.openSettings', setting);
                 }
             });
         });
         child.on('exit', (code, signal) => {
-            if (this.process === child) this.process = undefined;
+            if (this.process === child) {
+                this.process = undefined;
+                this.startedByExtension = false;
+            }
             const reason = signal ? `signal ${signal}` : `code ${code}`;
             this.output.appendLine(`Server exited (${reason})`);
         });
 
-        const deadline = Date.now() + 15000;
+        const waitSeconds = spring ? 60 : 15;
+        const deadline = Date.now() + waitSeconds * 1000;
         while (Date.now() < deadline) {
+            if (child.exitCode !== null || child.signalCode !== null || !child.pid) break;
             if (await this.isHealthy()) {
                 this.output.appendLine('Validation Simulator is ready.');
                 this.startedByExtension = true;
@@ -121,7 +147,7 @@ export class ServerManager implements vscode.Disposable {
         }
 
         await this.stop();
-        void vscode.window.showErrorMessage('Validation Simulator did not become ready within 15 seconds. Check the Output panel.');
+        void vscode.window.showErrorMessage(`Validation Simulator did not start successfully within ${waitSeconds} seconds. Check the Output panel.`);
         return false;
     }
 

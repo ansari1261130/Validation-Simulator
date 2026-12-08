@@ -1,0 +1,15 @@
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          entra:
+            provider: entra
+            client-id: ${VSIM_ENTRA_CLIENT_ID}
+            client-secret: ${VSIM_ENTRA_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: ${VSIM_ENTRA_REDIRECT_URI}
+            scope: openid,profile
+        provider:
+          entra:
+            issuer-uri: https://login.microsoftonline.com/${VSIM_ENTRA_TENANT_ID}/v2.0

@@ -85,8 +85,8 @@ async function loadLayoutFile(file) {
 
 function resetAll() {
   if (!confirm('Reset all connections, layouts, uploads and comparison results?')) return;
-  localStorage.removeItem(STORE_KEY);
-  localStorage.removeItem(SAVED_KEY);
+  localStorage.removeItem(accountStorageKey(STORE_KEY));
+  localStorage.removeItem(accountStorageKey(SAVED_KEY));
 
   state.sides.A = newSide('Model A');
   state.sides.B = newSide('GPSHUBAS');
@@ -126,12 +126,15 @@ function clearLayout() {
 }
 
 async function init() {
+  if (globalThis.validationSimulatorEnterprise?.ready) await globalThis.validationSimulatorEnterprise.ready;
   let cfg = { connections: {}, aliases: [] };
-  try { cfg = await api('/api/config'); } catch (e) { toast(`Could not load connection defaults: ${e.message}`, true); }
+  if (!globalThis.validationSimulatorEnterprise?.profile) {
+    try { cfg = await api('/api/config'); } catch (e) { toast(`Could not load connection defaults: ${e.message}`, true); }
+  }
   state.aliases = cfg.aliases || [];
   for (const s of SIDES) if (cfg.connections[s]) Object.assign(state.sides[s], cfg.connections[s]);
   try {
-    const saved = localStorage.getItem(STORE_KEY);
+    const saved = localStorage.getItem(accountStorageKey(STORE_KEY));
     if (saved) applySnapshot(JSON.parse(saved), { restoreSections: false });
   } catch (e) { toast(`Saved configuration could not be restored: ${e.message}. Import a valid JSON file or rebuild the sections.`, true); }
 

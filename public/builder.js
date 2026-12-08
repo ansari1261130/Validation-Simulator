@@ -27,13 +27,13 @@ const savedKey = (c) => `${c.server.trim().toLowerCase()}|${(c.catalog || '').tr
 
 function savedConnections() {
   try {
-    const list = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+    const list = JSON.parse(localStorage.getItem(accountStorageKey(SAVED_KEY)) || '[]');
     return Array.isArray(list) ? list.filter((c) => c && typeof c.server === 'string' && c.server.trim()).slice(0, SAVED_LIMIT) : [];
   } catch { return []; }
 }
 
 function writeSavedConnections(list) {
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(list.slice(0, SAVED_LIMIT))); }
+  try { localStorage.setItem(accountStorageKey(SAVED_KEY), JSON.stringify(list.slice(0, SAVED_LIMIT))); }
   catch (e) { toast(`Could not save the connection list: ${e.message}`, true); }
 }
 

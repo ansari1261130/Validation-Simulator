@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: validation_simulator
+      POSTGRES_USER: ${VSIM_DB_USER:-validation_simulator}
+      POSTGRES_PASSWORD: ${VSIM_DB_PASSWORD:?Set VSIM_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${VSIM_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      REDISCLI_AUTH: ${VSIM_REDIS_PASSWORD:?Set VSIM_REDIS_PASSWORD}
+      VSIM_REDIS_MAXMEMORY: ${VSIM_REDIS_MAXMEMORY:-128mb}
+    command: ["sh", "-ec", "umask 077; printf 'requirepass %s\\nmaxmemory %s\\nmaxmemory-policy noeviction\\nsave \"\"\\nappendonly no\\n' \"$$REDISCLI_AUTH\" \"$$VSIM_REDIS_MAXMEMORY\" > /tmp/validation-redis.conf; exec redis-server /tmp/validation-redis.conf"]
+    ports:
+      - "127.0.0.1:${VSIM_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  postgres-data:

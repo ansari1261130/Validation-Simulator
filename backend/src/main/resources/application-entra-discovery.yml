@@ -1,0 +1,19 @@
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          fabric:
+            provider: entra
+            client-id: ${VSIM_ENTRA_CLIENT_ID}
+            client-secret: ${VSIM_ENTRA_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: ${VSIM_FABRIC_REDIRECT_URI}
+            scope: offline_access,https://api.fabric.microsoft.com/Workspace.Read.All
+          power-bi:
+            provider: entra
+            client-id: ${VSIM_ENTRA_CLIENT_ID}
+            client-secret: ${VSIM_ENTRA_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: ${VSIM_POWER_BI_REDIRECT_URI}
+            scope: offline_access,https://analysis.windows.net/powerbi/api/Workspace.Read.All,https://analysis.windows.net/powerbi/api/Dataset.Read.All

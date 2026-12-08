@@ -641,7 +641,7 @@ async function exportExcel() {
 async function downloadExcel(sheets, R, suffix) {
   const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '').replace(/^(\d{8})/, '$1-');
   const filename = `Validation_${suffix}_${R.conn.A.label}_vs_${R.conn.B.label}_${stamp}`.replace(/[^\w.-]/g, '_');
-    const res = await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sheets, filename }) });
+    const res = await fetch('/api/export', { method: 'POST', headers: apiHeaders(), body: JSON.stringify({ sheets, filename }) });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
     const blob = await res.blob();
     const a = h('a', { href: URL.createObjectURL(blob), download: `${filename}.xlsx` });

@@ -1,0 +1,6429 @@
+{
+  "reference": "db49548f8488c464d2fbe9e0466dd03ab635666a",
+  "operations": [
+    "GET /api/config",
+    "GET /api/health",
+    "POST /api/aliases",
+    "POST /api/connect",
+    "POST /api/export",
+    "POST /api/fabric/folders",
+    "POST /api/files/import",
+    "POST /api/models/diff",
+    "POST /api/models/export",
+    "POST /api/models/metadata",
+    "POST /api/notebooks/compare",
+    "POST /api/notebooks/compare-batch",
+    "POST /api/notebooks/diff",
+    "POST /api/notebooks/import",
+    "POST /api/notebooks/inventory",
+    "POST /api/notebooks/list",
+    "POST /api/notebooks/read",
+    "POST /api/pipelines/compare",
+    "POST /api/pipelines/compare-batch",
+    "POST /api/pipelines/inventory",
+    "POST /api/pipelines/list",
+    "POST /api/pipelines/read",
+    "POST /api/pivot",
+    "POST /api/prereqs",
+    "POST /api/schema",
+    "POST /api/values"
+  ],
+  "exchanges": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/api/health",
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "ok": true,
+          "node": "<node-version>"
+        }
+      }
+    },
+    {
+      "name": "config",
+      "method": "GET",
+      "path": "/api/config",
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "connections": {
+            "A": {
+              "server": "demo:ours"
+            }
+          },
+          "aliases": []
+        }
+      }
+    },
+    {
+      "name": "prerequisites",
+      "method": "POST",
+      "path": "/api/prereqs",
+      "body": {},
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "node": "<node-version>",
+          "powershell": "5.1.fixture",
+          "azAccounts": false,
+          "azCli": true,
+          "sqlServer": false
+        }
+      }
+    },
+    {
+      "name": "demo-connect",
+      "method": "POST",
+      "path": "/api/connect",
+      "body": {
+        "conn": {
+          "server": "demo:ours",
+          "catalog": "PAF Reporting (demo)"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "catalogs": [
+            "PAF Reporting (demo)"
+          ],
+          "auth": "demo"
+        }
+      }
+    },
+    {
+      "name": "demo-schema",
+      "method": "POST",
+      "path": "/api/schema",
+      "body": {
+        "conn": {
+          "server": "demo:ours",
+          "catalog": "PAF Reporting (demo)"
+        },
+        "refresh": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "cube": "Model",
+          "tables": [
+            {
+              "name": "Date",
+              "columns": [
+                "Fiscal Month Short"
+              ]
+            },
+            {
+              "name": "Field",
+              "columns": [
+                "Field Accountability Unit"
+              ]
+            },
+            {
+              "name": "Segment",
+              "columns": [
+                "Custom Summary Sub Segment"
+              ]
+            },
+            {
+              "name": "Partner",
+              "columns": [
+                "PartnerOne Name",
+                "Custom Partner Segment",
+                "Is CSP"
+              ]
+            }
+          ],
+          "measures": [
+            {
+              "name": "ACR",
+              "table": "Reporting Measures",
+              "folder": ""
+            },
+            {
+              "name": "ACR Plan",
+              "table": "Reporting Measures",
+              "folder": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "demo-members",
+      "method": "POST",
+      "path": "/api/values",
+      "body": {
+        "conn": {
+          "server": "demo:ours",
+          "catalog": "PAF Reporting (demo)"
+        },
+        "table": "Date",
+        "column": "Fiscal Month Short",
+        "search": "FY27",
+        "limit": 2
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "type": "string",
+          "values": [
+            "FY27 Aug",
+            "FY27 Jul"
+          ],
+          "truncated": true
+        }
+      }
+    },
+    {
+      "name": "pivot-main-and-total",
+      "method": "POST",
+      "path": "/api/pivot",
+      "body": {
+        "conn": {
+          "server": "demo:ours",
+          "catalog": "PAF Reporting (demo)"
+        },
+        "maxRows": 1,
+        "queries": [
+          {
+            "name": "main",
+            "spec": {
+              "rows": [
+                {
+                  "table": "Date",
+                  "column": "Fiscal Month Short"
+                }
+              ],
+              "filters": [
+                {
+                  "table": "Date",
+                  "column": "Fiscal Month Short",
+                  "type": "string",
+                  "values": [
+                    "FY27 Jul",
+                    "FY27 Aug"
+                  ]
+                }
+              ],
+              "values": [
+                {
+                  "measure": "ACR"
+                }
+              ]
+            }
+          },
+          {
+            "name": "total",
+            "spec": {
+              "rows": [],
+              "filters": [
+                {
+                  "table": "Date",
+                  "column": "Fiscal Month Short",
+                  "type": "string",
+                  "values": [
+                    "FY27 Jul",
+                    "FY27 Aug"
+                  ]
+                }
+              ],
+              "values": [
+                {
+                  "measure": "ACR"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "results": [
+            {
+              "name": "main",
+              "dax": "EVALUATE\nSUMMARIZECOLUMNS(\n  'Date'[Fiscal Month Short],\n  TREATAS({\"FY27 Jul\", \"FY27 Aug\"}, 'Date'[Fiscal Month Short]),\n  \"V1\", [ACR]\n)\nORDER BY 'Date'[Fiscal Month Short]",
+              "columns": [
+                {
+                  "name": "Date[Fiscal Month Short]",
+                  "type": "String"
+                },
+                {
+                  "name": "V1",
+                  "type": "Double"
+                }
+              ],
+              "rows": [
+                [
+                  "FY27 Aug",
+                  16279080.841999995
+                ],
+                [
+                  "FY27 Jul",
+                  18082683.867000002
+                ]
+              ],
+              "truncated": false,
+              "ms": "<elapsed-ms>"
+            },
+            {
+              "name": "total",
+              "dax": "EVALUATE\nSUMMARIZECOLUMNS(\n  TREATAS({\"FY27 Jul\", \"FY27 Aug\"}, 'Date'[Fiscal Month Short]),\n  \"V1\", [ACR]\n)",
+              "columns": [
+                {
+                  "name": "V1",
+                  "type": "Double"
+                }
+              ],
+              "rows": [
+                [
+                  34361764.70900001
+                ]
+              ],
+              "truncated": false,
+              "ms": "<elapsed-ms>"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "csv-import",
+      "method": "POST",
+      "path": "/api/files/import",
+      "body": {
+        "name": "fixture.csv",
+        "delimiter": ";",
+        "content": "SUQ7VmFsdWU7Tm90ZXMNCjAwMTsxMC41MDsiYTtiIg0KMDAyOzsibGluZSAxCmxpbmUgMiINCg=="
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "sheets": [
+            {
+              "name": "fixture.csv",
+              "sheet": "CSV",
+              "columns": [
+                "ID",
+                "Value",
+                "Notes"
+              ],
+              "rows": [
+                [
+                  "001",
+                  "10.50",
+                  "a;b"
+                ],
+                [
+                  "002",
+                  null,
+                  "line 1\nline 2"
+                ]
+              ],
+              "rowNumbers": [
+                2,
+                3
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "xlsx-import",
+      "method": "POST",
+      "path": "/api/files/import",
+      "body": {
+        "name": "fixture.xlsx"
+      },
+      "workbookInput": {
+        "sheets": [
+          {
+            "name": "Numbers",
+            "cells": [
+              [
+                "ID",
+                "Value",
+                "Flag"
+              ],
+              [
+                "001",
+                {
+                  "formula": "1+2",
+                  "v": 3
+                },
+                true
+              ]
+            ]
+          },
+          {
+            "name": "Text",
+            "cells": [
+              [
+                "Label",
+                "Optional"
+              ],
+              [
+                "café",
+                null
+              ]
+            ]
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "sheets": [
+            {
+              "name": "fixture.xlsx",
+              "sheet": "Numbers",
+              "columns": [
+                "ID",
+                "Value",
+                "Flag"
+              ],
+              "rows": [
+                [
+                  "001",
+                  3,
+                  true
+                ]
+              ],
+              "rowNumbers": [
+                2
+              ]
+            },
+            {
+              "name": "fixture.xlsx",
+              "sheet": "Text",
+              "columns": [
+                "Label",
+                "Optional"
+              ],
+              "rows": [
+                [
+                  "café",
+                  null
+                ]
+              ],
+              "rowNumbers": [
+                2
+              ]
+            }
+          ],
+          "formulaCount": 1
+        }
+      }
+    },
+    {
+      "name": "alias-write",
+      "method": "POST",
+      "path": "/api/aliases",
+      "body": {
+        "groups": [
+          [
+            "Fixture A",
+            "Fixture B"
+          ],
+          [
+            "Fixture B",
+            "Fixture C"
+          ]
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "aliases": [
+            [
+              "Fixture A",
+              "Fixture B",
+              "Fixture C"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "config-after-alias-write",
+      "method": "GET",
+      "path": "/api/config",
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "connections": {
+            "A": {
+              "server": "demo:ours"
+            }
+          },
+          "aliases": [
+            [
+              "Fixture A",
+              "Fixture B",
+              "Fixture C"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "model-metadata",
+      "method": "POST",
+      "path": "/api/models/metadata",
+      "body": {
+        "conn": {
+          "server": "powerbi://api.powerbi.com/v1.0/myorg/Fixture",
+          "catalog": "Fixture model"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "name": "Fixture model",
+          "measures": [
+            {
+              "name": "Amount",
+              "table": "T",
+              "expression": "SUM(T[Amount])",
+              "description": "",
+              "folder": "",
+              "formatString": "",
+              "dataType": "decimal"
+            }
+          ],
+          "tables": [
+            {
+              "name": "T",
+              "hidden": false,
+              "columns": [
+                {
+                  "name": "Amount",
+                  "dataType": "decimal",
+                  "isKey": false,
+                  "hidden": false,
+                  "calculated": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        }
+      }
+    },
+    {
+      "name": "model-word-diff",
+      "method": "POST",
+      "path": "/api/models/diff",
+      "body": {
+        "a": "SUM(T[Amount])",
+        "b": "SUM(T[Amount]) + 1"
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "A": [
+            {
+              "text": "SUM(T[Amount])"
+            }
+          ],
+          "B": [
+            {
+              "text": "SUM(T[Amount])"
+            },
+            {
+              "text": " + 1",
+              "color": "006100",
+              "change": "added"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "model-export",
+      "method": "POST",
+      "path": "/api/models/export",
+      "body": {
+        "A": {
+          "name": "Fixture model",
+          "measures": [
+            {
+              "name": "Amount",
+              "table": "T",
+              "expression": "SUM(T[Amount])"
+            }
+          ]
+        },
+        "B": {
+          "name": "Fixture model",
+          "measures": [
+            {
+              "name": "Amount",
+              "table": "T",
+              "expression": "SUM(T[Amount]) + 1"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "disposition": "attachment; filename=\"semantic-model-comparison.xlsx\"",
+        "cacheControl": "no-store",
+        "bodyType": "xlsx",
+        "body": [
+          {
+            "name": "Summary",
+            "columns": [
+              {
+                "width": 40,
+                "hidden": false
+              },
+              {
+                "width": 100,
+                "hidden": false
+              }
+            ],
+            "views": [
+              {
+                "workbookViewId": 0,
+                "rightToLeft": false,
+                "state": "normal",
+                "showRuler": true,
+                "showRowColHeaders": true,
+                "showGridLines": true,
+                "zoomScale": 100,
+                "zoomScaleNormal": 100
+              }
+            ],
+            "merges": [],
+            "cells": {
+              "A1": {
+                "value": "Source model",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B1": {
+                "value": "Fixture model - Source",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A2": {
+                "value": "Target model",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B2": {
+                "value": "Fixture model - Target",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A3": {
+                "value": "Matching",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B3": {
+                "value": "Exact complete measure names; hidden measures included.",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A4": {
+                "value": "DAX comparison",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B4": {
+                "value": "Whitespace/comments outside literals and identifiers are formatting-only. Token comparison is not proof of semantic equivalence.",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A5": {
+                "value": "Unavailable types",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B5": {
+                "value": "A missing type is not inferred; unavailable types are shown explicitly.",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A6": {
+                "value": "totalA",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B6": {
+                "value": 1,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A7": {
+                "value": "totalB",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B7": {
+                "value": 1,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A8": {
+                "value": "identical",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B8": {
+                "value": 0,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A9": {
+                "value": "dax",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B9": {
+                "value": 1,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A10": {
+                "value": "definition",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B10": {
+                "value": 0,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A11": {
+                "value": "both",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B11": {
+                "value": 0,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A12": {
+                "value": "missingA",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B12": {
+                "value": 0,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A13": {
+                "value": "missingB",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B13": {
+                "value": 0,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A14": {
+                "value": "formatting",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B14": {
+                "value": 0,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A15": {
+                "value": "metadata",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B15": {
+                "value": 0,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A16": {
+                "value": "daxChanged",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B16": {
+                "value": 1,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "A17": {
+                "value": "descriptionChanged",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B17": {
+                "value": 0,
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Identical Measures",
+            "columns": [
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              }
+            ],
+            "views": [
+              {
+                "workbookViewId": 0,
+                "rightToLeft": false,
+                "state": "normal",
+                "showRuler": true,
+                "showRowColHeaders": true,
+                "showGridLines": true,
+                "zoomScale": 100,
+                "zoomScaleNormal": 100
+              }
+            ],
+            "merges": [],
+            "cells": {
+              "A1": {
+                "value": "Measure Name",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "B1": {
+                "value": "Comparison Status",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "C1": {
+                "value": "Fixture model - Source Table",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "D1": {
+                "value": "Fixture model - Target Table",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "E1": {
+                "value": "Fixture model - Source DAX",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "F1": {
+                "value": "Fixture model - Target DAX",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "G1": {
+                "value": "Fixture model - Source Description",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "H1": {
+                "value": "Fixture model - Target Description",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "I1": {
+                "value": "Fixture model - Source Folder",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "J1": {
+                "value": "Fixture model - Target Folder",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "K1": {
+                "value": "Fixture model - Source Format",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "L1": {
+                "value": "Fixture model - Target Format",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "M1": {
+                "value": "Fixture model - Source Type",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "N1": {
+                "value": "Fixture model - Target Type",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "O1": {
+                "value": "Other Changes",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Updated Measures",
+            "columns": [
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              }
+            ],
+            "views": [
+              {
+                "workbookViewId": 0,
+                "rightToLeft": false,
+                "state": "normal",
+                "showRuler": true,
+                "showRowColHeaders": true,
+                "showGridLines": true,
+                "zoomScale": 100,
+                "zoomScaleNormal": 100
+              }
+            ],
+            "merges": [],
+            "cells": {
+              "A1": {
+                "value": "Measure Name",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "B1": {
+                "value": "Comparison Status",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "C1": {
+                "value": "Fixture model - Source Table",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "D1": {
+                "value": "Fixture model - Target Table",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "E1": {
+                "value": "Fixture model - Source DAX",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "F1": {
+                "value": "Fixture model - Target DAX",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "G1": {
+                "value": "Fixture model - Source Description",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "H1": {
+                "value": "Fixture model - Target Description",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "I1": {
+                "value": "Fixture model - Source Folder",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "J1": {
+                "value": "Fixture model - Target Folder",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "K1": {
+                "value": "Fixture model - Source Format",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "L1": {
+                "value": "Fixture model - Target Format",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "M1": {
+                "value": "Fixture model - Source Type",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "N1": {
+                "value": "Fixture model - Target Type",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "O1": {
+                "value": "Other Changes",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "A2": {
+                "value": "Amount",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "B2": {
+                "value": "DAX Updated",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "C2": {
+                "value": "T",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "D2": {
+                "value": "T",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "E2": {
+                "value": {
+                  "richText": [
+                    {
+                      "text": "SUM(T[Amount])"
+                    }
+                  ]
+                },
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "F2": {
+                "value": {
+                  "richText": [
+                    {
+                      "text": "SUM(T[Amount])"
+                    },
+                    {
+                      "font": {
+                        "color": {
+                          "argb": "FF006100"
+                        }
+                      },
+                      "text": " + 1"
+                    }
+                  ]
+                },
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "G2": {
+                "value": {
+                  "richText": [
+                    {
+                      "text": ""
+                    }
+                  ]
+                },
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "H2": {
+                "value": {
+                  "richText": [
+                    {
+                      "text": ""
+                    }
+                  ]
+                },
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "M2": {
+                "value": "(unavailable)",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              },
+              "N2": {
+                "value": "(unavailable)",
+                "style": {
+                  "font": {
+                    "size": 11,
+                    "name": "Calibri"
+                  },
+                  "border": {},
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "none"
+                  },
+                  "alignment": {
+                    "vertical": "top",
+                    "wrapText": true
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Missing Measures",
+            "columns": [
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 70,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              },
+              {
+                "width": 25,
+                "hidden": false
+              }
+            ],
+            "views": [
+              {
+                "workbookViewId": 0,
+                "rightToLeft": false,
+                "state": "normal",
+                "showRuler": true,
+                "showRowColHeaders": true,
+                "showGridLines": true,
+                "zoomScale": 100,
+                "zoomScaleNormal": 100
+              }
+            ],
+            "merges": [],
+            "cells": {
+              "A1": {
+                "value": "Measure Name",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "B1": {
+                "value": "Comparison Status",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "C1": {
+                "value": "Fixture model - Source Table",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "D1": {
+                "value": "Fixture model - Target Table",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "E1": {
+                "value": "Fixture model - Source DAX",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "F1": {
+                "value": "Fixture model - Target DAX",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "G1": {
+                "value": "Fixture model - Source Description",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "H1": {
+                "value": "Fixture model - Target Description",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "I1": {
+                "value": "Fixture model - Source Folder",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "J1": {
+                "value": "Fixture model - Target Folder",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "K1": {
+                "value": "Fixture model - Source Format",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "L1": {
+                "value": "Fixture model - Target Format",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "M1": {
+                "value": "Fixture model - Source Type",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "N1": {
+                "value": "Fixture model - Target Type",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "O1": {
+                "value": "Other Changes",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "notebook-list",
+      "method": "POST",
+      "path": "/api/notebooks/list",
+      "body": {
+        "source": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "items": [
+            {
+              "id": "00000000-0000-4000-8000-000000000003",
+              "name": "Fixture Notebook",
+              "folder": "Fixtures",
+              "path": "Fixtures\\Fixture Notebook",
+              "format": ".ipynb"
+            }
+          ],
+          "folders": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "Fixtures",
+              "parentId": "",
+              "path": "Fixtures"
+            }
+          ],
+          "workspaceId": "00000000-0000-4000-8000-000000000001",
+          "folderPath": ""
+        }
+      }
+    },
+    {
+      "name": "local-notebook-list",
+      "method": "POST",
+      "path": "/api/notebooks/list",
+      "body": {
+        "source": {
+          "kind": "local",
+          "folder": "<fixture-notebook-directory>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "items": [
+            {
+              "id": "Example.py",
+              "name": "Example",
+              "folder": "",
+              "path": "Example.py",
+              "format": ".py"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "local-notebook-read",
+      "method": "POST",
+      "path": "/api/notebooks/read",
+      "body": {
+        "source": {
+          "kind": "local",
+          "folder": "<fixture-notebook-directory>"
+        },
+        "id": "Example.py"
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "cells": [
+            {
+              "number": 1,
+              "type": "code",
+              "text": "print(\"café\")\n"
+            }
+          ],
+          "lakehouses": [],
+          "text": "print(\"café\")\n"
+        }
+      }
+    },
+    {
+      "name": "notebook-upload",
+      "method": "POST",
+      "path": "/api/notebooks/import",
+      "body": {
+        "files": [
+          {
+            "name": "Example.py",
+            "text": "print(\"café\")\r\n"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "items": [
+            {
+              "id": "<generated-notebook-id>",
+              "name": "Example",
+              "folder": "Offline uploads",
+              "path": "Example.py",
+              "format": ".py"
+            }
+          ],
+          "documents": [
+            {
+              "id": "<generated-notebook-id>",
+              "document": {
+                "cells": [
+                  {
+                    "number": 1,
+                    "type": "code",
+                    "text": "print(\"café\")\n"
+                  }
+                ],
+                "lakehouses": [],
+                "text": "print(\"café\")\n"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "notebook-read",
+      "method": "POST",
+      "path": "/api/notebooks/read",
+      "body": {
+        "source": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "id": "00000000-0000-4000-8000-000000000003",
+        "resolveLakehouses": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "cells": [
+            {
+              "number": 1,
+              "type": "code",
+              "text": "print(\"café\")\n"
+            }
+          ],
+          "lakehouses": [
+            {
+              "id": "00000000-0000-4000-8000-000000000005",
+              "name": "Fixture Lakehouse",
+              "workspaceId": "00000000-0000-4000-8000-000000000001",
+              "isDefault": true
+            }
+          ],
+          "text": "# --- Cell 1 (code) ---\nprint(\"café\")\n"
+        }
+      }
+    },
+    {
+      "name": "inventory-ambiguity",
+      "method": "POST",
+      "path": "/api/notebooks/inventory",
+      "body": {
+        "A": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "name": "Fixture Notebook",
+            "folder": "Fixtures"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000006",
+            "name": "Fixture Notebook",
+            "folder": "Other"
+          }
+        ],
+        "B": [
+          {
+            "id": "00000000-0000-4000-8000-000000000003",
+            "name": "Fixture Notebook",
+            "folder": "Fixtures"
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000007",
+            "name": "Target only"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "records": [
+            {
+              "name": "Fixture Notebook",
+              "choices": {
+                "A": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000003",
+                    "name": "Fixture Notebook",
+                    "folder": "Fixtures"
+                  },
+                  {
+                    "id": "00000000-0000-4000-8000-000000000006",
+                    "name": "Fixture Notebook",
+                    "folder": "Other"
+                  }
+                ],
+                "B": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000003",
+                    "name": "Fixture Notebook",
+                    "folder": "Fixtures"
+                  }
+                ]
+              },
+              "A": null,
+              "B": {
+                "id": "00000000-0000-4000-8000-000000000003",
+                "name": "Fixture Notebook",
+                "folder": "Fixtures"
+              },
+              "status": "ambiguous"
+            },
+            {
+              "name": "Target only",
+              "choices": {
+                "A": [],
+                "B": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000007",
+                    "name": "Target only"
+                  }
+                ]
+              },
+              "A": null,
+              "B": {
+                "id": "00000000-0000-4000-8000-000000000007",
+                "name": "Target only"
+              },
+              "status": "missingA"
+            }
+          ],
+          "summary": {
+            "totalA": 2,
+            "totalB": 2,
+            "present": 0,
+            "missingA": 1,
+            "missingB": 0,
+            "ambiguous": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "notebook-line-diff",
+      "method": "POST",
+      "path": "/api/notebooks/diff",
+      "body": {
+        "a": "one\ncafé\nend\n",
+        "b": "one\nnew\nend\n"
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "A": [
+            {
+              "number": 1,
+              "text": "one\n",
+              "change": ""
+            },
+            {
+              "number": 2,
+              "text": "café\n",
+              "change": "removed"
+            },
+            {
+              "number": 3,
+              "text": "end\n",
+              "change": ""
+            }
+          ],
+          "B": [
+            {
+              "number": 1,
+              "text": "one\n",
+              "change": ""
+            },
+            {
+              "number": 2,
+              "text": "new\n",
+              "change": "added"
+            },
+            {
+              "number": 3,
+              "text": "end\n",
+              "change": ""
+            }
+          ],
+          "rows": [
+            {
+              "A": {
+                "number": 1,
+                "text": "one\n",
+                "change": ""
+              },
+              "B": {
+                "number": 1,
+                "text": "one\n",
+                "change": ""
+              }
+            },
+            {
+              "A": {
+                "number": 2,
+                "text": "café\n",
+                "change": "removed"
+              },
+              "B": {
+                "number": 2,
+                "text": "new\n",
+                "change": "added"
+              }
+            },
+            {
+              "A": {
+                "number": 3,
+                "text": "end\n",
+                "change": ""
+              },
+              "B": {
+                "number": 3,
+                "text": "end\n",
+                "change": ""
+              }
+            }
+          ],
+          "identical": false,
+          "removed": 1,
+          "added": 1
+        }
+      }
+    },
+    {
+      "name": "notebook-cell-compare",
+      "method": "POST",
+      "path": "/api/notebooks/compare",
+      "body": {
+        "a": {
+          "cells": [
+            {
+              "type": "code",
+              "text": "x = 1\r\n"
+            }
+          ]
+        },
+        "b": {
+          "cells": [
+            {
+              "type": "markdown",
+              "text": "# intro"
+            },
+            {
+              "type": "code",
+              "text": "x = 1\n"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "status": "changed",
+          "cells": [
+            {
+              "sourceCell": null,
+              "targetCell": {
+                "number": 1,
+                "type": "markdown",
+                "text": "# intro"
+              },
+              "status": "missingA",
+              "A": [],
+              "B": [
+                {
+                  "number": 1,
+                  "text": "# intro",
+                  "change": "added"
+                }
+              ],
+              "rows": [
+                {
+                  "A": null,
+                  "B": {
+                    "number": 1,
+                    "text": "# intro",
+                    "change": "added"
+                  }
+                }
+              ],
+              "identical": false,
+              "removed": 0,
+              "added": 1
+            },
+            {
+              "sourceCell": {
+                "number": 1,
+                "type": "code",
+                "text": "x = 1\n"
+              },
+              "targetCell": {
+                "number": 2,
+                "type": "code",
+                "text": "x = 1\n"
+              },
+              "status": "identical",
+              "A": [
+                {
+                  "number": 1,
+                  "text": "x = 1\n",
+                  "change": ""
+                }
+              ],
+              "B": [
+                {
+                  "number": 1,
+                  "text": "x = 1\n",
+                  "change": ""
+                }
+              ],
+              "rows": [
+                {
+                  "A": {
+                    "number": 1,
+                    "text": "x = 1\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 1,
+                    "text": "x = 1\n",
+                    "change": ""
+                  }
+                }
+              ],
+              "identical": true,
+              "removed": 0,
+              "added": 0
+            }
+          ],
+          "changedCells": 1,
+          "removed": 0,
+          "added": 1
+        }
+      }
+    },
+    {
+      "name": "notebook-batch-json",
+      "method": "POST",
+      "path": "/api/notebooks/compare-batch",
+      "body": {
+        "A": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "B": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "pairs": [
+          {
+            "A": "00000000-0000-4000-8000-000000000003",
+            "B": "00000000-0000-4000-8000-000000000003"
+          },
+          {
+            "A": "00000000-0000-4000-8000-000000000003",
+            "B": "invalid"
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "results": [
+            {
+              "A": "00000000-0000-4000-8000-000000000003",
+              "B": "00000000-0000-4000-8000-000000000003",
+              "status": "identical"
+            },
+            {
+              "A": "00000000-0000-4000-8000-000000000003",
+              "B": "invalid",
+              "status": "error",
+              "error": "Choose a valid Fabric notebook or pipeline."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "notebook-batch-stream",
+      "method": "POST",
+      "path": "/api/notebooks/compare-batch",
+      "body": {
+        "A": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "B": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "pairs": [
+          {
+            "A": "00000000-0000-4000-8000-000000000003",
+            "B": "00000000-0000-4000-8000-000000000003"
+          }
+        ],
+        "stream": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/x-ndjson; charset=utf-8",
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "ndjson",
+        "body": [
+          {
+            "type": "started",
+            "A": "00000000-0000-4000-8000-000000000003",
+            "B": "00000000-0000-4000-8000-000000000003"
+          },
+          {
+            "type": "result",
+            "A": "00000000-0000-4000-8000-000000000003",
+            "B": "00000000-0000-4000-8000-000000000003",
+            "status": "identical"
+          },
+          {
+            "type": "complete",
+            "results": [
+              {
+                "A": "00000000-0000-4000-8000-000000000003",
+                "B": "00000000-0000-4000-8000-000000000003",
+                "status": "identical"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "notebook-batch-stream-pair-error",
+      "method": "POST",
+      "path": "/api/notebooks/compare-batch",
+      "body": {
+        "A": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "B": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "pairs": [
+          {
+            "A": "00000000-0000-4000-8000-000000000003",
+            "B": "invalid"
+          }
+        ],
+        "stream": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/x-ndjson; charset=utf-8",
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "ndjson",
+        "body": [
+          {
+            "type": "started",
+            "A": "00000000-0000-4000-8000-000000000003",
+            "B": "invalid"
+          },
+          {
+            "type": "result",
+            "A": "00000000-0000-4000-8000-000000000003",
+            "B": "invalid",
+            "status": "error",
+            "error": "Choose a valid Fabric notebook or pipeline."
+          },
+          {
+            "type": "complete",
+            "results": [
+              {
+                "A": "00000000-0000-4000-8000-000000000003",
+                "B": "invalid",
+                "status": "error",
+                "error": "Choose a valid Fabric notebook or pipeline."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "fabric-folder-tree",
+      "method": "POST",
+      "path": "/api/fabric/folders",
+      "body": {
+        "source": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "workspaceId": "00000000-0000-4000-8000-000000000001",
+          "folders": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "Fixtures",
+              "parentId": "",
+              "path": "Fixtures"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "pipeline-list",
+      "method": "POST",
+      "path": "/api/pipelines/list",
+      "body": {
+        "source": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "items": [
+            {
+              "id": "00000000-0000-4000-8000-000000000004",
+              "name": "Fixture Pipeline",
+              "folder": "Fixtures",
+              "path": "Fixtures\\Fixture Pipeline",
+              "format": ".json"
+            }
+          ],
+          "folders": [
+            {
+              "id": "00000000-0000-4000-8000-000000000002",
+              "name": "Fixtures",
+              "parentId": "",
+              "path": "Fixtures"
+            }
+          ],
+          "workspaceId": "00000000-0000-4000-8000-000000000001",
+          "folderPath": ""
+        }
+      }
+    },
+    {
+      "name": "pipeline-read",
+      "method": "POST",
+      "path": "/api/pipelines/read",
+      "body": {
+        "source": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "id": "00000000-0000-4000-8000-000000000004"
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "cells": [
+            {
+              "number": 1,
+              "type": "code",
+              "text": "{\n  \"properties\": {\n    \"activities\": [\n      {\n        \"name\": \"Nested\",\n        \"type\": \"ForEach\",\n        \"typeProperties\": {\n          \"activities\": [\n            {\n              \"name\": \"Run example\",\n              \"policy\": {\n                \"timeout\": \"01:00:00\"\n              },\n              \"type\": \"TridentNotebook\",\n              \"typeProperties\": {\n                \"notebookId\": \"00000000-0000-4000-8000-000000000003\"\n              }\n            }\n          ]\n        }\n      }\n    ]\n  }\n}"
+            }
+          ],
+          "text": "{\n  \"properties\": {\n    \"activities\": [\n      {\n        \"name\": \"Nested\",\n        \"type\": \"ForEach\",\n        \"typeProperties\": {\n          \"activities\": [\n            {\n              \"name\": \"Run example\",\n              \"policy\": {\n                \"timeout\": \"01:00:00\"\n              },\n              \"type\": \"TridentNotebook\",\n              \"typeProperties\": {\n                \"notebookId\": \"00000000-0000-4000-8000-000000000003\"\n              }\n            }\n          ]\n        }\n      }\n    ]\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "pipeline-inventory",
+      "method": "POST",
+      "path": "/api/pipelines/inventory",
+      "body": {
+        "A": [
+          {
+            "id": "00000000-0000-4000-8000-000000000004",
+            "name": "Fixture Pipeline"
+          }
+        ],
+        "B": []
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "records": [
+            {
+              "name": "Fixture Pipeline",
+              "choices": {
+                "A": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000004",
+                    "name": "Fixture Pipeline"
+                  }
+                ],
+                "B": []
+              },
+              "A": {
+                "id": "00000000-0000-4000-8000-000000000004",
+                "name": "Fixture Pipeline"
+              },
+              "B": null,
+              "status": "missingB"
+            }
+          ],
+          "summary": {
+            "totalA": 1,
+            "totalB": 0,
+            "present": 0,
+            "missingA": 0,
+            "missingB": 1,
+            "ambiguous": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "pipeline-compare",
+      "method": "POST",
+      "path": "/api/pipelines/compare",
+      "body": {
+        "a": {
+          "text": "{\"properties\":{\"activities\":[{\"name\":\"Nested\",\"type\":\"ForEach\",\"typeProperties\":{\"activities\":[{\"name\":\"Run example\",\"type\":\"TridentNotebook\",\"typeProperties\":{\"notebookId\":\"00000000-0000-4000-8000-000000000003\"},\"policy\":{\"timeout\":\"01:00:00\"}}]}}]}}"
+        },
+        "b": {
+          "text": "{\"properties\":{\"activities\":[{\"name\":\"Nested\",\"type\":\"ForEach\",\"typeProperties\":{\"activities\":[{\"name\":\"Run example\",\"type\":\"TridentNotebook\",\"typeProperties\":{\"notebookId\":\"00000000-0000-4000-8000-000000000006\"},\"policy\":{\"timeout\":\"02:00:00\"}}]}}]}}"
+        }
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "status": "identical",
+          "cells": [
+            {
+              "sourceCell": {
+                "number": 1,
+                "type": "code",
+                "text": "{\n  \"properties\": {\n    \"activities\": [\n      {\n        \"name\": \"Nested\",\n        \"type\": \"ForEach\",\n        \"typeProperties\": {\n          \"activities\": [\n            {\n              \"name\": \"Run example\",\n              \"policy\": {\n                \"timeout\": \"01:00:00\"\n              },\n              \"type\": \"TridentNotebook\",\n              \"typeProperties\": {\n                \"notebookId\": \"00000000-0000-4000-8000-000000000003\"\n              }\n            }\n          ]\n        }\n      }\n    ]\n  }\n}"
+              },
+              "targetCell": {
+                "number": 1,
+                "type": "code",
+                "text": "{\n  \"properties\": {\n    \"activities\": [\n      {\n        \"name\": \"Nested\",\n        \"type\": \"ForEach\",\n        \"typeProperties\": {\n          \"activities\": [\n            {\n              \"name\": \"Run example\",\n              \"policy\": {\n                \"timeout\": \"02:00:00\"\n              },\n              \"type\": \"TridentNotebook\",\n              \"typeProperties\": {\n                \"notebookId\": \"00000000-0000-4000-8000-000000000006\"\n              }\n            }\n          ]\n        }\n      }\n    ]\n  }\n}"
+              },
+              "status": "changed",
+              "A": [
+                {
+                  "number": 1,
+                  "text": "{\n",
+                  "change": ""
+                },
+                {
+                  "number": 2,
+                  "text": "  \"properties\": {\n",
+                  "change": ""
+                },
+                {
+                  "number": 3,
+                  "text": "    \"activities\": [\n",
+                  "change": ""
+                },
+                {
+                  "number": 4,
+                  "text": "      {\n",
+                  "change": ""
+                },
+                {
+                  "number": 5,
+                  "text": "        \"name\": \"Nested\",\n",
+                  "change": ""
+                },
+                {
+                  "number": 6,
+                  "text": "        \"type\": \"ForEach\",\n",
+                  "change": ""
+                },
+                {
+                  "number": 7,
+                  "text": "        \"typeProperties\": {\n",
+                  "change": ""
+                },
+                {
+                  "number": 8,
+                  "text": "          \"activities\": [\n",
+                  "change": ""
+                },
+                {
+                  "number": 9,
+                  "text": "            {\n",
+                  "change": ""
+                },
+                {
+                  "number": 10,
+                  "text": "              \"name\": \"Run example\",\n",
+                  "change": ""
+                },
+                {
+                  "number": 11,
+                  "text": "              \"policy\": {\n",
+                  "change": ""
+                },
+                {
+                  "number": 12,
+                  "text": "                \"timeout\": \"01:00:00\"\n",
+                  "change": "removed"
+                },
+                {
+                  "number": 13,
+                  "text": "              },\n",
+                  "change": ""
+                },
+                {
+                  "number": 14,
+                  "text": "              \"type\": \"TridentNotebook\",\n",
+                  "change": ""
+                },
+                {
+                  "number": 15,
+                  "text": "              \"typeProperties\": {\n",
+                  "change": ""
+                },
+                {
+                  "number": 16,
+                  "text": "                \"notebookId\": \"00000000-0000-4000-8000-000000000003\"\n",
+                  "change": "removed"
+                },
+                {
+                  "number": 17,
+                  "text": "              }\n",
+                  "change": ""
+                },
+                {
+                  "number": 18,
+                  "text": "            }\n",
+                  "change": ""
+                },
+                {
+                  "number": 19,
+                  "text": "          ]\n",
+                  "change": ""
+                },
+                {
+                  "number": 20,
+                  "text": "        }\n",
+                  "change": ""
+                },
+                {
+                  "number": 21,
+                  "text": "      }\n",
+                  "change": ""
+                },
+                {
+                  "number": 22,
+                  "text": "    ]\n",
+                  "change": ""
+                },
+                {
+                  "number": 23,
+                  "text": "  }\n",
+                  "change": ""
+                },
+                {
+                  "number": 24,
+                  "text": "}",
+                  "change": ""
+                }
+              ],
+              "B": [
+                {
+                  "number": 1,
+                  "text": "{\n",
+                  "change": ""
+                },
+                {
+                  "number": 2,
+                  "text": "  \"properties\": {\n",
+                  "change": ""
+                },
+                {
+                  "number": 3,
+                  "text": "    \"activities\": [\n",
+                  "change": ""
+                },
+                {
+                  "number": 4,
+                  "text": "      {\n",
+                  "change": ""
+                },
+                {
+                  "number": 5,
+                  "text": "        \"name\": \"Nested\",\n",
+                  "change": ""
+                },
+                {
+                  "number": 6,
+                  "text": "        \"type\": \"ForEach\",\n",
+                  "change": ""
+                },
+                {
+                  "number": 7,
+                  "text": "        \"typeProperties\": {\n",
+                  "change": ""
+                },
+                {
+                  "number": 8,
+                  "text": "          \"activities\": [\n",
+                  "change": ""
+                },
+                {
+                  "number": 9,
+                  "text": "            {\n",
+                  "change": ""
+                },
+                {
+                  "number": 10,
+                  "text": "              \"name\": \"Run example\",\n",
+                  "change": ""
+                },
+                {
+                  "number": 11,
+                  "text": "              \"policy\": {\n",
+                  "change": ""
+                },
+                {
+                  "number": 12,
+                  "text": "                \"timeout\": \"02:00:00\"\n",
+                  "change": "added"
+                },
+                {
+                  "number": 13,
+                  "text": "              },\n",
+                  "change": ""
+                },
+                {
+                  "number": 14,
+                  "text": "              \"type\": \"TridentNotebook\",\n",
+                  "change": ""
+                },
+                {
+                  "number": 15,
+                  "text": "              \"typeProperties\": {\n",
+                  "change": ""
+                },
+                {
+                  "number": 16,
+                  "text": "                \"notebookId\": \"00000000-0000-4000-8000-000000000006\"\n",
+                  "change": "added"
+                },
+                {
+                  "number": 17,
+                  "text": "              }\n",
+                  "change": ""
+                },
+                {
+                  "number": 18,
+                  "text": "            }\n",
+                  "change": ""
+                },
+                {
+                  "number": 19,
+                  "text": "          ]\n",
+                  "change": ""
+                },
+                {
+                  "number": 20,
+                  "text": "        }\n",
+                  "change": ""
+                },
+                {
+                  "number": 21,
+                  "text": "      }\n",
+                  "change": ""
+                },
+                {
+                  "number": 22,
+                  "text": "    ]\n",
+                  "change": ""
+                },
+                {
+                  "number": 23,
+                  "text": "  }\n",
+                  "change": ""
+                },
+                {
+                  "number": 24,
+                  "text": "}",
+                  "change": ""
+                }
+              ],
+              "rows": [
+                {
+                  "A": {
+                    "number": 1,
+                    "text": "{\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 1,
+                    "text": "{\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 2,
+                    "text": "  \"properties\": {\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 2,
+                    "text": "  \"properties\": {\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 3,
+                    "text": "    \"activities\": [\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 3,
+                    "text": "    \"activities\": [\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 4,
+                    "text": "      {\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 4,
+                    "text": "      {\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 5,
+                    "text": "        \"name\": \"Nested\",\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 5,
+                    "text": "        \"name\": \"Nested\",\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 6,
+                    "text": "        \"type\": \"ForEach\",\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 6,
+                    "text": "        \"type\": \"ForEach\",\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 7,
+                    "text": "        \"typeProperties\": {\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 7,
+                    "text": "        \"typeProperties\": {\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 8,
+                    "text": "          \"activities\": [\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 8,
+                    "text": "          \"activities\": [\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 9,
+                    "text": "            {\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 9,
+                    "text": "            {\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 10,
+                    "text": "              \"name\": \"Run example\",\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 10,
+                    "text": "              \"name\": \"Run example\",\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 11,
+                    "text": "              \"policy\": {\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 11,
+                    "text": "              \"policy\": {\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 12,
+                    "text": "                \"timeout\": \"01:00:00\"\n",
+                    "change": "removed"
+                  },
+                  "B": {
+                    "number": 12,
+                    "text": "                \"timeout\": \"02:00:00\"\n",
+                    "change": "added"
+                  }
+                },
+                {
+                  "A": {
+                    "number": 13,
+                    "text": "              },\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 13,
+                    "text": "              },\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 14,
+                    "text": "              \"type\": \"TridentNotebook\",\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 14,
+                    "text": "              \"type\": \"TridentNotebook\",\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 15,
+                    "text": "              \"typeProperties\": {\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 15,
+                    "text": "              \"typeProperties\": {\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 16,
+                    "text": "                \"notebookId\": \"00000000-0000-4000-8000-000000000003\"\n",
+                    "change": "removed"
+                  },
+                  "B": {
+                    "number": 16,
+                    "text": "                \"notebookId\": \"00000000-0000-4000-8000-000000000006\"\n",
+                    "change": "added"
+                  }
+                },
+                {
+                  "A": {
+                    "number": 17,
+                    "text": "              }\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 17,
+                    "text": "              }\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 18,
+                    "text": "            }\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 18,
+                    "text": "            }\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 19,
+                    "text": "          ]\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 19,
+                    "text": "          ]\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 20,
+                    "text": "        }\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 20,
+                    "text": "        }\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 21,
+                    "text": "      }\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 21,
+                    "text": "      }\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 22,
+                    "text": "    ]\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 22,
+                    "text": "    ]\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 23,
+                    "text": "  }\n",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 23,
+                    "text": "  }\n",
+                    "change": ""
+                  }
+                },
+                {
+                  "A": {
+                    "number": 24,
+                    "text": "}",
+                    "change": ""
+                  },
+                  "B": {
+                    "number": 24,
+                    "text": "}",
+                    "change": ""
+                  }
+                }
+              ],
+              "identical": false,
+              "removed": 2,
+              "added": 2
+            }
+          ],
+          "changedCells": 1,
+          "removed": 2,
+          "added": 2,
+          "notebooks": [
+            {
+              "name": "Run example",
+              "status": "identical"
+            }
+          ],
+          "notebookSummary": {
+            "totalA": 1,
+            "totalB": 1,
+            "identical": 1,
+            "missingA": 0,
+            "missingB": 0
+          },
+          "notebookStatus": "identical",
+          "definitionStatus": "changed",
+          "activities": [
+            {
+              "name": "Nested",
+              "path": "/activities/Nested",
+              "sourceType": "ForEach",
+              "targetType": "ForEach",
+              "status": "changed",
+              "differences": [
+                {
+                  "path": "/typeProperties/activities",
+                  "sourceExists": true,
+                  "targetExists": true,
+                  "sourceValue": [
+                    {
+                      "name": "Run example",
+                      "policy": {
+                        "timeout": "01:00:00"
+                      },
+                      "type": "TridentNotebook",
+                      "typeProperties": {
+                        "notebookId": "00000000-0000-4000-8000-000000000003"
+                      }
+                    }
+                  ],
+                  "targetValue": [
+                    {
+                      "name": "Run example",
+                      "policy": {
+                        "timeout": "02:00:00"
+                      },
+                      "type": "TridentNotebook",
+                      "typeProperties": {
+                        "notebookId": "00000000-0000-4000-8000-000000000006"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Run example",
+              "path": "/activities/Nested/typeProperties/activities/Run example",
+              "sourceType": "TridentNotebook",
+              "targetType": "TridentNotebook",
+              "status": "changed",
+              "differences": [
+                {
+                  "path": "/policy/timeout",
+                  "sourceExists": true,
+                  "targetExists": true,
+                  "sourceValue": "01:00:00",
+                  "targetValue": "02:00:00"
+                },
+                {
+                  "path": "/typeProperties/notebookId",
+                  "sourceExists": true,
+                  "targetExists": true,
+                  "sourceValue": "00000000-0000-4000-8000-000000000003",
+                  "targetValue": "00000000-0000-4000-8000-000000000006"
+                }
+              ]
+            }
+          ],
+          "activitySummary": {
+            "totalA": 2,
+            "totalB": 2,
+            "identical": 0,
+            "changed": 2,
+            "missingA": 0,
+            "missingB": 0
+          },
+          "activityStatus": "changed"
+        }
+      }
+    },
+    {
+      "name": "pipeline-truncated-embedded-json",
+      "method": "POST",
+      "path": "/api/pipelines/compare",
+      "body": {
+        "a": {
+          "text": "{\"properties\":"
+        },
+        "b": null
+      },
+      "expectedStatus": 500,
+      "response": {
+        "status": 500,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "Unexpected end of JSON input"
+        }
+      }
+    },
+    {
+      "name": "pipeline-rejects-missing-activities",
+      "method": "POST",
+      "path": "/api/pipelines/compare",
+      "body": {
+        "a": {
+          "text": "{\"properties\":{}}"
+        },
+        "b": null
+      },
+      "expectedStatus": 500,
+      "response": {
+        "status": 500,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "Pipeline definition must contain properties.activities."
+        }
+      }
+    },
+    {
+      "name": "pipeline-batch-stream",
+      "method": "POST",
+      "path": "/api/pipelines/compare-batch",
+      "body": {
+        "A": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "B": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "pairs": [
+          {
+            "A": "00000000-0000-4000-8000-000000000004",
+            "B": "00000000-0000-4000-8000-000000000004"
+          }
+        ],
+        "stream": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/x-ndjson; charset=utf-8",
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "ndjson",
+        "body": [
+          {
+            "type": "started",
+            "A": "00000000-0000-4000-8000-000000000004",
+            "B": "00000000-0000-4000-8000-000000000004"
+          },
+          {
+            "type": "result",
+            "A": "00000000-0000-4000-8000-000000000004",
+            "B": "00000000-0000-4000-8000-000000000004",
+            "status": "identical"
+          },
+          {
+            "type": "complete",
+            "results": [
+              {
+                "A": "00000000-0000-4000-8000-000000000004",
+                "B": "00000000-0000-4000-8000-000000000004",
+                "status": "identical"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "workbook",
+      "method": "POST",
+      "path": "/api/export",
+      "body": {
+        "filename": "Fixture: export?",
+        "sheets": [
+          {
+            "name": "Audit/summary",
+            "widths": [
+              20,
+              18,
+              14
+            ],
+            "freeze": {
+              "row": 1,
+              "col": 1
+            },
+            "hideGrid": true,
+            "autofilter": "A1:C3",
+            "merges": [
+              [
+                3,
+                0,
+                3,
+                2
+              ]
+            ],
+            "cells": [
+              [
+                {
+                  "v": "Label",
+                  "fill": "hdr"
+                },
+                "Number",
+                "Variance"
+              ],
+              [
+                "001",
+                12,
+                {
+                  "formula": "B2-10",
+                  "v": 2
+                }
+              ],
+              [
+                {
+                  "v": "café",
+                  "runs": [
+                    {
+                      "text": "ca"
+                    },
+                    {
+                      "text": "fé",
+                      "color": "006100"
+                    }
+                  ]
+                },
+                false,
+                null
+              ],
+              [
+                "Merged"
+              ]
+            ]
+          },
+          {
+            "name": "Audit:summary",
+            "cells": [
+              [
+                "second sheet"
+              ]
+            ]
+          }
+        ]
+      },
+      "response": {
+        "status": 200,
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "disposition": "attachment; filename=\"Fixture_ export_.xlsx\"",
+        "cacheControl": "no-store",
+        "bodyType": "xlsx",
+        "body": [
+          {
+            "name": "Audit summary",
+            "columns": [
+              {
+                "width": 20,
+                "hidden": false
+              },
+              {
+                "width": 18,
+                "hidden": false
+              },
+              {
+                "width": 14,
+                "hidden": false
+              }
+            ],
+            "views": [
+              {
+                "workbookViewId": 0,
+                "rightToLeft": false,
+                "state": "frozen",
+                "xSplit": 1,
+                "ySplit": 1,
+                "topLeftCell": "B2",
+                "showRuler": true,
+                "showRowColHeaders": true,
+                "showGridLines": false,
+                "zoomScale": 100,
+                "zoomScaleNormal": 100
+              }
+            ],
+            "merges": [
+              "A4:C4"
+            ],
+            "autofilter": "A1:C3",
+            "cells": {
+              "A1": {
+                "value": "Label",
+                "style": {
+                  "font": {
+                    "bold": true,
+                    "size": 11,
+                    "color": {
+                      "argb": "FFFFFFFF"
+                    },
+                    "name": "Calibri"
+                  },
+                  "border": {
+                    "left": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "right": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "top": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    },
+                    "bottom": {
+                      "style": "thin",
+                      "color": {
+                        "argb": "FFBFBFBF"
+                      }
+                    }
+                  },
+                  "fill": {
+                    "type": "pattern",
+                    "pattern": "solid",
+                    "fgColor": {
+                      "argb": "FF1F4E78"
+                    },
+                    "bgColor": {
+                      "indexed": 64
+                    }
+                  }
+                }
+              },
+              "B1": {
+                "value": "Number"
+              },
+              "C1": {
+                "value": "Variance"
+              },
+              "A2": {
+                "value": "001"
+              },
+              "B2": {
+                "value": 12
+              },
+              "C2": {
+                "value": {
+                  "formula": "B2-10",
+                  "result": 2
+                }
+              },
+              "A3": {
+                "value": {
+                  "richText": [
+                    {
+                      "text": "ca"
+                    },
+                    {
+                      "font": {
+                        "color": {
+                          "argb": "FF006100"
+                        }
+                      },
+                      "text": "fé"
+                    }
+                  ]
+                }
+              },
+              "B3": {
+                "value": false
+              },
+              "A4": {
+                "value": "Merged"
+              }
+            }
+          },
+          {
+            "name": "Audit summary 2",
+            "columns": [
+              {
+                "hidden": false
+              }
+            ],
+            "views": [
+              {
+                "workbookViewId": 0,
+                "rightToLeft": false,
+                "state": "normal",
+                "showRuler": true,
+                "showRowColHeaders": true,
+                "showGridLines": true,
+                "zoomScale": 100,
+                "zoomScaleNormal": 100
+              }
+            ],
+            "merges": [],
+            "cells": {
+              "A1": {
+                "value": "second sheet"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "connect-validation-error",
+      "method": "POST",
+      "path": "/api/connect",
+      "body": {
+        "conn": {}
+      },
+      "expectedStatus": 400,
+      "response": {
+        "status": 400,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "Enter a server name."
+        }
+      }
+    },
+    {
+      "name": "pivot-validation-error",
+      "method": "POST",
+      "path": "/api/pivot",
+      "body": {
+        "conn": {
+          "server": "demo:ours",
+          "catalog": "PAF Reporting (demo)"
+        },
+        "queries": []
+      },
+      "expectedStatus": 400,
+      "response": {
+        "status": 400,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "No queries supplied."
+        }
+      }
+    },
+    {
+      "name": "invalid-file",
+      "method": "POST",
+      "path": "/api/files/import",
+      "body": {
+        "name": "fixture.csv",
+        "content": "!"
+      },
+      "expectedStatus": 400,
+      "response": {
+        "status": 400,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "Invalid or oversized file (maximum 25 MB)."
+        }
+      }
+    },
+    {
+      "name": "invalid-json",
+      "method": "POST",
+      "path": "/api/pivot",
+      "rawBody": "{",
+      "expectedStatus": 400,
+      "response": {
+        "status": 400,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "Invalid JSON body."
+        }
+      }
+    },
+    {
+      "name": "empty-export",
+      "method": "POST",
+      "path": "/api/export",
+      "body": {},
+      "expectedStatus": 400,
+      "response": {
+        "status": 400,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "No sheets to export."
+        }
+      }
+    },
+    {
+      "name": "invalid-batch-before-stream",
+      "method": "POST",
+      "path": "/api/notebooks/compare-batch",
+      "body": {
+        "pairs": [],
+        "stream": true
+      },
+      "expectedStatus": 400,
+      "response": {
+        "status": 400,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "Select between 1 and 10 matched pairs with valid Source and Target IDs."
+        }
+      }
+    },
+    {
+      "name": "forbidden-origin",
+      "method": "POST",
+      "path": "/api/connect",
+      "body": {
+        "conn": {
+          "server": "demo:ours",
+          "catalog": "PAF Reporting (demo)"
+        }
+      },
+      "origin": "https://example.invalid",
+      "expectedStatus": 403,
+      "response": {
+        "status": 403,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "Forbidden"
+        }
+      }
+    },
+    {
+      "name": "unknown-endpoint",
+      "method": "GET",
+      "path": "/api/phase0-absent",
+      "expectedStatus": 404,
+      "response": {
+        "status": 404,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "error": "Unknown endpoint"
+        }
+      }
+    },
+    {
+      "name": "pipeline-stream-with-query",
+      "method": "POST",
+      "path": "/api/pipelines/compare-batch?fixture=1",
+      "body": {
+        "A": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "B": {
+          "kind": "fabric",
+          "workspace": "Fixture Workspace"
+        },
+        "pairs": [
+          {
+            "A": "00000000-0000-4000-8000-000000000004",
+            "B": "00000000-0000-4000-8000-000000000004"
+          }
+        ],
+        "stream": true
+      },
+      "response": {
+        "status": 200,
+        "contentType": null,
+        "disposition": null,
+        "cacheControl": "no-store",
+        "bodyType": "json",
+        "body": {
+          "results": [
+            {
+              "A": "00000000-0000-4000-8000-000000000004",
+              "B": "00000000-0000-4000-8000-000000000004",
+              "status": "identical"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "algorithms": {
+    "dax": {
+      "pivot": {
+        "input": {
+          "rows": [
+            {
+              "table": "Date",
+              "column": "Fiscal Month Short"
+            }
+          ],
+          "filters": [
+            {
+              "table": "Date",
+              "column": "Fiscal Month Short",
+              "type": "string",
+              "values": [
+                "FY27 Jul",
+                "FY27 Aug"
+              ]
+            }
+          ],
+          "values": [
+            {
+              "measure": "ACR"
+            }
+          ]
+        },
+        "output": "EVALUATE\nSUMMARIZECOLUMNS(\n  'Date'[Fiscal Month Short],\n  TREATAS({\"FY27 Jul\", \"FY27 Aug\"}, 'Date'[Fiscal Month Short]),\n  \"V1\", [ACR]\n)\nORDER BY 'Date'[Fiscal Month Short]"
+      },
+      "values": {
+        "input": [
+          "Fixture",
+          "Code",
+          "a\"b",
+          4
+        ],
+        "output": "EVALUATE\nTOPN(5, FILTER(VALUES('Fixture'[Code]), CONTAINSSTRING('Fixture'[Code] & \"\", \"a\"\"b\")), 'Fixture'[Code], ASC)\nORDER BY 'Fixture'[Code]"
+      }
+    },
+    "pivotCells": {
+      "options": {
+        "absTol": 0.25,
+        "okPct": 1,
+        "failPct": 5
+      },
+      "cases": [
+        {
+          "input": [
+            10.25,
+            10
+          ],
+          "output": {
+            "a": 10.25,
+            "b": 10,
+            "diff": 0.25,
+            "pct": 2.5,
+            "status": "ok"
+          }
+        },
+        {
+          "input": [
+            10.5,
+            10
+          ],
+          "output": {
+            "a": 10.5,
+            "b": 10,
+            "diff": 0.5,
+            "pct": 5,
+            "status": "warn"
+          }
+        },
+        {
+          "input": [
+            10.51,
+            10
+          ],
+          "output": {
+            "a": 10.51,
+            "b": 10,
+            "diff": 0.5099999999999998,
+            "pct": 5.099999999999998,
+            "status": "fail"
+          }
+        },
+        {
+          "input": [
+            10,
+            0
+          ],
+          "output": {
+            "a": 10,
+            "b": 0,
+            "diff": 10,
+            "pct": null,
+            "status": "fail"
+          }
+        },
+        {
+          "input": [
+            0,
+            0
+          ],
+          "output": {
+            "a": 0,
+            "b": 0,
+            "diff": 0,
+            "pct": 0,
+            "status": "ok"
+          }
+        },
+        {
+          "input": [
+            null,
+            0
+          ],
+          "output": {
+            "a": null,
+            "b": 0,
+            "diff": 0,
+            "pct": 0,
+            "status": "onlyB"
+          }
+        },
+        {
+          "input": [
+            null,
+            null
+          ],
+          "output": {
+            "a": null,
+            "b": null,
+            "diff": 0,
+            "pct": null,
+            "status": "empty"
+          }
+        }
+      ]
+    },
+    "fileComparison": {
+      "dataA": {
+        "columns": [
+          "ID",
+          "Amount"
+        ],
+        "rows": [
+          [
+            "001",
+            "9007199254740992"
+          ],
+          [
+            "002",
+            null
+          ],
+          [
+            "003",
+            10
+          ]
+        ]
+      },
+      "dataB": {
+        "columns": [
+          "ID",
+          "Amount"
+        ],
+        "rows": [
+          [
+            "001",
+            "9007199254740993"
+          ],
+          [
+            "002",
+            0
+          ],
+          [
+            "003",
+            10.25
+          ]
+        ]
+      },
+      "options": {
+        "keys": [
+          "ID"
+        ],
+        "columns": [
+          "Amount"
+        ],
+        "absolute": 0.25,
+        "percentage": 0
+      },
+      "output": {
+        "schema": {
+          "common": [
+            "ID",
+            "Amount"
+          ],
+          "onlyA": [],
+          "onlyB": []
+        },
+        "summary": {
+          "matched": 1,
+          "mismatched": 2,
+          "missingA": 0,
+          "missingB": 0,
+          "missingColumn": 0,
+          "duplicateGroups": 0,
+          "duplicateRowsA": 0,
+          "duplicateRowsB": 0,
+          "nullKeyA": 0,
+          "nullKeyB": 0,
+          "inputA": 3,
+          "inputB": 3,
+          "comparedA": 3,
+          "comparedB": 3
+        },
+        "records": [
+          {
+            "status": "mismatched",
+            "key": [
+              "001"
+            ],
+            "A": {
+              "row": [
+                "001",
+                "9007199254740992"
+              ],
+              "number": 2
+            },
+            "B": {
+              "row": [
+                "001",
+                "9007199254740993"
+              ],
+              "number": 2
+            },
+            "differences": [
+              "Amount"
+            ]
+          },
+          {
+            "status": "mismatched",
+            "key": [
+              "002"
+            ],
+            "A": {
+              "row": [
+                "002",
+                null
+              ],
+              "number": 3
+            },
+            "B": {
+              "row": [
+                "002",
+                0
+              ],
+              "number": 3
+            },
+            "differences": [
+              "Amount"
+            ]
+          },
+          {
+            "status": "matched",
+            "key": [
+              "003"
+            ],
+            "A": {
+              "row": [
+                "003",
+                10
+              ],
+              "number": 4
+            },
+            "B": {
+              "row": [
+                "003",
+                10.25
+              ],
+              "number": 4
+            },
+            "differences": []
+          }
+        ],
+        "keys": [
+          "ID"
+        ],
+        "columns": [
+          "Amount"
+        ],
+        "keyPairs": [
+          {
+            "A": "ID",
+            "B": "ID"
+          }
+        ],
+        "valuePairs": [
+          {
+            "A": "Amount",
+            "B": "Amount"
+          }
+        ],
+        "missingColumns": [],
+        "absolute": 0.25,
+        "percentage": 0,
+        "filtersA": [],
+        "filtersB": []
+      }
+    },
+    "modelComparison": {
+      "A": {
+        "name": "Fixture model",
+        "measures": [
+          {
+            "name": "Amount",
+            "table": "T",
+            "expression": "SUM(T[Amount])"
+          }
+        ]
+      },
+      "B": {
+        "name": "Fixture model",
+        "measures": [
+          {
+            "name": "Amount",
+            "table": "T",
+            "expression": "SUM(T[Amount]) + 1"
+          }
+        ]
+      },
+      "output": {
+        "A": {
+          "name": "Fixture model",
+          "measures": [
+            {
+              "name": "Amount",
+              "table": "T",
+              "expression": "SUM(T[Amount])",
+              "description": "",
+              "folder": "",
+              "formatString": "",
+              "dataType": null
+            }
+          ],
+          "tables": [],
+          "relationships": []
+        },
+        "B": {
+          "name": "Fixture model",
+          "measures": [
+            {
+              "name": "Amount",
+              "table": "T",
+              "expression": "SUM(T[Amount]) + 1",
+              "description": "",
+              "folder": "",
+              "formatString": "",
+              "dataType": null
+            }
+          ],
+          "tables": [],
+          "relationships": []
+        },
+        "records": [
+          {
+            "name": "Amount",
+            "A": {
+              "name": "Amount",
+              "table": "T",
+              "expression": "SUM(T[Amount])",
+              "description": "",
+              "folder": "",
+              "formatString": "",
+              "dataType": null
+            },
+            "B": {
+              "name": "Amount",
+              "table": "T",
+              "expression": "SUM(T[Amount]) + 1",
+              "description": "",
+              "folder": "",
+              "formatString": "",
+              "dataType": null
+            },
+            "status": "dax",
+            "daxChanged": true,
+            "descriptionChanged": false,
+            "formattingChanged": false,
+            "changedMetadata": []
+          }
+        ],
+        "summary": {
+          "totalA": 1,
+          "totalB": 1,
+          "identical": 0,
+          "dax": 1,
+          "definition": 0,
+          "both": 0,
+          "missingA": 0,
+          "missingB": 0,
+          "formatting": 0,
+          "metadata": 0,
+          "daxChanged": 1,
+          "descriptionChanged": 0
+        }
+      }
+    },
+    "monthJoin": {
+      "layout": {
+        "rows": [
+          {
+            "label": "Month",
+            "A": [
+              {}
+            ],
+            "B": [
+              {}
+            ]
+          }
+        ],
+        "cols": [],
+        "values": [
+          {
+            "label": "Amount",
+            "A": [
+              {}
+            ],
+            "B": [
+              {}
+            ]
+          }
+        ]
+      },
+      "options": {
+        "absTol": 0.25,
+        "okPct": 1,
+        "failPct": 5
+      },
+      "A": {
+        "rows": [
+          [
+            "Apr-2026",
+            10
+          ]
+        ]
+      },
+      "B": {
+        "rows": [
+          [
+            "April 2026",
+            10
+          ]
+        ]
+      },
+      "output": {
+        "cols": [
+          {
+            "key": "",
+            "display": []
+          }
+        ],
+        "rows": [
+          {
+            "key": "month:2026-04",
+            "display": [
+              "Apr-2026"
+            ],
+            "cells": [
+              [
+                {
+                  "a": 10,
+                  "b": 10,
+                  "diff": 0,
+                  "pct": 0,
+                  "status": "ok"
+                }
+              ]
+            ],
+            "status": "ok",
+            "inA": true,
+            "inB": true
+          }
+        ],
+        "totals": [
+          [
+            {
+              "a": null,
+              "b": null,
+              "diff": 0,
+              "pct": null,
+              "status": "empty"
+            }
+          ]
+        ],
+        "summary": {
+          "rows": 1,
+          "ok": 1,
+          "warn": 0,
+          "fail": 0,
+          "onlyA": 0,
+          "onlyB": 0,
+          "empty": 0,
+          "maxAbsPct": 0
+        },
+        "opts": {
+          "okPct": 1,
+          "failPct": 5,
+          "absTol": 0.25
+        }
+      }
+    }
+  }
+}

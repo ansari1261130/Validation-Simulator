@@ -20,10 +20,15 @@ function h(tag, props, ...kids) {
   return el;
 }
 
+function apiHeaders(additional = {}) {
+  const csrf = globalThis.validationSimulatorEnterprise?.csrf;
+  return { 'Content-Type': 'application/json', ...additional, ...(csrf ? { [csrf.headerName]: csrf.token } : {}) };
+}
+
 async function api(path, body) {
   const res = await fetch(path, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: apiHeaders(),
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const json = await res.json().catch(() => ({}));
@@ -33,7 +38,7 @@ async function api(path, body) {
 
 async function apiStream(path, body, onEvent) {
   const response = await fetch(path, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+    headers: apiHeaders({ Accept: 'application/x-ndjson' }),
     body: JSON.stringify({ ...body, stream: true }) });
   if (!response.ok) throw new Error((await response.json()).error || response.statusText);
   if (!response.headers.get('Content-Type')?.includes('application/x-ndjson') || !response.body)
@@ -174,6 +179,10 @@ function modelConnectionHeader(side, title, create = h) {
 }
 
 const STORE_KEY = 'validation-simulator.v1';
+function accountStorageKey(base) {
+  const profile = globalThis.validationSimulatorEnterprise?.profile;
+  return profile ? `${base}.${profile.tenantId}.${profile.userId}` : base;
+}
 
 function connectionKey(sides = state.sides) {
   return JSON.stringify(SIDES.map((s) => [sides[s].server.trim().toLowerCase(), sides[s].catalog.trim().toLowerCase()]));
@@ -264,7 +273,7 @@ function applySnapshot(snap, { restoreSections = true } = {}) {
 }
 
 function persist() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(snapshot(false))); }
+  try { localStorage.setItem(accountStorageKey(STORE_KEY), JSON.stringify(snapshot(false))); }
   catch (e) { toast(`Could not save this configuration in browser storage: ${e.message}. Use Export JSON.`, true); }
   renderSections();
 }

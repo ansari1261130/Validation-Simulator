@@ -111,6 +111,25 @@
           "type": "string",
           "default": "",
           "description": "Optional path to the Node.js executable. Leave empty to use Node.js from PATH."
+        },
+        "validationSimulator.springBootJar": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to the packaged Spring Boot backend. Leave empty to use the legacy Node launcher during migration."
+        },
+        "validationSimulator.javaPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Optional path to the Java 21 executable. Leave empty to use JAVA_HOME or PATH."
+        },
+        "validationSimulator.springPort": {
+          "type": "number",
+          "default": 8080,
+          "minimum": 1024,
+          "maximum": 65535,
+          "description": "Loopback port for the Spring Boot backend. Keep it separate from the legacy Node port during migration."
         }
       }
     }

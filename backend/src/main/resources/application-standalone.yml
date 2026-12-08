@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${VSIM_STANDALONE_DB_URL:jdbc:h2:file:${user.home}/.validationsimulator/standalone;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE}
+    username: ${VSIM_STANDALONE_DB_USER:sa}
+    password: ${VSIM_STANDALONE_DB_PASSWORD:}
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+  flyway:
+    enabled: false
+  session:
+    store-type: none
+  cache:
+    type: caffeine
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.session.RedisSessionAutoConfiguration

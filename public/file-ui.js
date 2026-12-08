@@ -266,7 +266,7 @@
     button.disabled = true;
     try {
       const sheets = FileCompare.sheets(result, data('A'), data('B'));
-      const res = await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const res = await fetch('/api/export', { method: 'POST', headers: apiHeaders(),
         body: JSON.stringify({ sheets, filename: 'file-comparison' }) });
       if (!res.ok) {
         const error = await res.json();

@@ -1,0 +1,25 @@
+# Legacy business logic and client compatibility
+
+| Boundary | Source | Behavior to preserve |
+| --- | --- | --- |
+| Pivot configuration | `public/builder.js`, `core.js`, `aliases.js`, `bulk-filter.js`, `configuration.js`, `sections.js`, `month-bar.js`, `pivot-ui.js` | Pairing order, alias matching, mapping validation, independent A/B members and rules, month keys, filters and value sorting, saved layouts/projects, clearing and restoring state, and connection fallback behavior. |
+| Pivot query and diagnostics | `public/pivot.js`, `public/results.js`, `lib/dax.js`, `lib/diagnose.js`, `lib/demo.js`, `server.js` | Positional specs, DAX escaping and literals, grain, totals, Top/Bottom N and ties, source filtering, duplicate and result limit diagnostics, seeded demo, and result history invalidation. |
+| Pivot result comparison | `public/compare.js`, `public/results.js` | A/B join, multi-field keys and aliases, missing values and zero baseline, strict tolerance boundaries, signed variance, warning/failure status, stable totals/column layout, workbook formulas and session reports. Pivot severity uses absolute tolerance first, then percentage against the absolute B baseline. |
+| File import and compare | `lib/file-import.js`, `public/file-ui.js`, `file-compare.js`, `file-worker.js` | CSV quoting and record layout, typed Excel values and cached formulas, column matching and filters, duplicate/null/composite keys, leading zeros, numeric precision, tolerance and schema/record evidence. Preserve Web Worker loading and nonblocking UI. |
+| Semantic models | `lib/model-metadata.js`, `public/model-compare.js`, `public/semantic-ui.js`, `public/configuration.js` | BIM and live metadata, missing/unavailable definitions, hidden objects, Source/Target labels, DAX token normalization, exact names, structure and relationship identity, inline rich diffs and graph, REST-to-XMLA semantics, workbook tabs. |
+| Notebook validation | `lib/notebooks.js`, `public/notebook-ui.js`, `lib/fabric.js` | Local, uploaded and Fabric providers, validated paths, nested inventory, ambiguity and manual pairing, exact code and cell-type comparison, ignored outputs, aligned lines and change navigation, memory-only uploads, separate lakehouse metadata. |
+| Pipeline validation | `lib/pipelines.js`, `public/notebook-ui.js`, `lib/fabric.js` | Reference IDs and array order in full definition, canonical object keys, scoped names and nested activities, notebook activity name sync independent of settings, definition-only read behavior. |
+| Batch comparison | `lib/definition-batch.js`, `server.js`, `public/notebook-ui.js` | Batch size and concurrency, pair errors and input order, streamed progress, locked actions, current batch draining on cancel, and interrupted progress. |
+| Export and persistence | `lib/xlsx.js`, `lib/aliasstore.js`, `public/results.js`, `public/file-compare.js`, `lib/model-metadata.js`, `config/` | Formula/cached values, rich text, styling, named sheets, merges, attachment names, aliases and defaults, local storage and JSON round trips. Real configuration is excluded from fixtures. |
+| Source access | `lib/fabric.js`, `lib/pbirest.js`, `lib/live.js`, `lib/single-flight.js`, `lib/prereqs.js`, `lib/powershell.js`, `ps/` | Catalog and endpoint resolution, provider routing, retries and timeouts, account/access scope, read-only queries and definitions, worker rowset typing, omitted null positions, and in-flight deduplication. |
+
+## Client compatibility gate
+
+- Keep `public/index.html` script order, static paths including `/vendor/`, CSS, graph assets, and Web Worker relative imports. Keep the same browser storage origin during local migration or provide an approved migration plan for origin-bound saves. Existing storage keys are `validation-simulator.v1` and `validation-simulator.connections.v1`.
+- Keep dashboard/sidebar commands, the module selection bridge and origin validation, embedded utility reuse, active-tab synchronization, start/stop behavior, prerequisites and error guidance, and optional external browser launch.
+- Existing extension code launches Node via `src/serverManager.ts`, probes local health with a 600 ms request timeout, and embeds the loopback utility through `src/dashboard.ts`. An upgrade must preserve existing setting semantics, including `validationSimulator.port`, `openInBrowser`, and the legacy `nodePath` launch option while the legacy selector exists.
+- Test the standalone CMD launcher, source builds, and VSIX from the same commit. Browser/client unit tests mock many UI dependencies. A real installed extension and browser remain release gates.
+
+## Demo route migration
+
+Trace a demo pivot from `NativePivotController` through `DemoPivotService` to the pivot module's `DaxGenerator` and `DemoModels`. DAX generation remains separate from evaluation so the same generation path can support a future live query adapter. The compatibility layer retains the response shape, including generated DAX, ordered columns and rows, truncation and elapsed milliseconds. The legacy oracle is retained to check DAX text and demo data against the frozen reference.

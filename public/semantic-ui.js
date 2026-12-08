@@ -186,7 +186,7 @@
   async function exportResult(button) {
     button.disabled = true;
     try {
-      const response = await fetch('/api/models/export', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const response = await fetch('/api/models/export', { method: 'POST', headers: apiHeaders(),
         body: JSON.stringify({ A: result.A, B: result.B }) });
       if (!response.ok) throw new Error((await response.json()).error || response.statusText);
       const url = URL.createObjectURL(await response.blob());
