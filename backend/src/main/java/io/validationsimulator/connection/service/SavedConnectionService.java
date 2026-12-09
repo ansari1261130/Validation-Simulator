@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.validationsimulator.connection.dto.CloudConnection;
 import io.validationsimulator.connection.dto.Preferences;
 import io.validationsimulator.connection.entity.ConnectionDescriptor;
@@ -13,8 +12,7 @@ import io.validationsimulator.connection.entity.RecentConnection;
 import io.validationsimulator.connection.entity.RecentConnectionId;
 import io.validationsimulator.connection.repository.ConnectionDescriptorRepository;
 import io.validationsimulator.connection.repository.RecentConnectionRepository;
-import io.validationsimulator.profile.UserProfile;
-import io.validationsimulator.profile.UserProfileRepository;
+import io.validationsimulator.profile.UserProfileService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,17 +25,14 @@ public class SavedConnectionService {
 
     private final ConnectionDescriptorRepository connections;
     private final RecentConnectionRepository recent;
-    private final UserProfileRepository profiles;
-    private final ObjectMapper mapper;
+    private final UserProfileService profiles;
 
     public SavedConnectionService(ConnectionDescriptorRepository connections,
                                   RecentConnectionRepository recent,
-                                  UserProfileRepository profiles,
-                                  ObjectMapper mapper) {
+                                  UserProfileService profiles) {
         this.connections = connections;
         this.recent = recent;
         this.profiles = profiles;
-        this.mapper = mapper;
     }
 
     @Transactional(readOnly = true)
@@ -56,7 +51,7 @@ public class SavedConnectionService {
                 || input.displayName().length() > 256) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Supply a supported workspace descriptor.");
         }
-        ensureProfile(tenant, owner);
+        profiles.ensure(tenant, owner);
         UUID id = UUID.randomUUID();
         var entity = new ConnectionDescriptor(tenant, owner, id, input.provider(),
                 input.displayName(), input.workspaceId(), input.semanticModelId());
@@ -77,7 +72,7 @@ public class SavedConnectionService {
 
     @Transactional(readOnly = true)
     public Preferences preferences(UUID tenant, UUID owner) {
-        return profiles.findByTenantIdAndOwnerId(tenant, owner)
+        return profiles.find(tenant, owner)
                 .map(profile -> profile.preferences().path("preferredModule").asText(null))
                 .map(Preferences::new)
                 .orElseGet(() -> new Preferences(null));
@@ -88,20 +83,12 @@ public class SavedConnectionService {
         if (input.preferredModule() == null || !MODULES.contains(input.preferredModule())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select a supported validation module.");
         }
-        var profile = profiles.findByTenantIdAndOwnerId(tenant, owner)
-                .orElseGet(() -> new UserProfile(tenant, owner, mapper.createObjectNode()));
+        var profile = profiles.ensure(tenant, owner);
         var preferences = profile.preferences().deepCopy();
         ((com.fasterxml.jackson.databind.node.ObjectNode) preferences)
                 .put("preferredModule", input.preferredModule());
-        profile.setPreferences(preferences);
-        profiles.save(profile);
+        profiles.savePreferences(tenant, owner, preferences);
         return input;
-    }
-
-    private void ensureProfile(UUID tenant, UUID owner) {
-        if (profiles.findByTenantIdAndOwnerId(tenant, owner).isEmpty()) {
-            profiles.save(new UserProfile(tenant, owner, mapper.createObjectNode()));
-        }
     }
 
     private CloudConnection toDto(ConnectionDescriptor entity) {

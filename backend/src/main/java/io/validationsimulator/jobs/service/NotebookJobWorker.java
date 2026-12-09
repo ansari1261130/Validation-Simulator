@@ -1,6 +1,7 @@
-package io.validationsimulator.jobs;
+package io.validationsimulator.jobs.service;
 
 import io.validationsimulator.modules.notebook.service.NotebookService;
+import io.validationsimulator.jobs.repository.NotebookJobStore;
 import jakarta.annotation.PreDestroy;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;

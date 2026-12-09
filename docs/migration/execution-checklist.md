@@ -18,12 +18,31 @@ Last audited: 2026-12-09
 - ArchUnit tests enforce controller persistence boundaries, engine HTTP/persistence isolation, and repository/controller isolation.
 - No legacy API operation was migrated or retired in this phase.
 
+## Phase 2 Milestone 2.1
+
+- Pivot native live migration is implemented for `/api/connect`, `/api/schema`, `/api/values`, and `/api/pivot`.
+- Demo, Power BI REST, Azure Analysis Services, manual Analysis Services and SSAS connection modes use the existing Pivot architecture.
+- Power BI REST uses `PowerBiRestProvider`; Azure/manual XMLA uses `AnalysisServicesPool`.
+- The implemented native count is 17 of 26; nine operations remain forwarded.
+- Live Microsoft credentials remain deferred and live tenant verification is not claimed.
+- Maven clean verify passed 37 tests; Node and Spring Golden Master replay passed 43 exchanges across 26 operations.
+
+## Completed supporting architecture audit
+
+- Identity, discovery, connection, profile and notebook job supporting classes now use controller -> service boundaries.
+- `SavedConnectionService` uses JPA connection/recent repositories and `UserProfileService` owns profile/preferences JPA access.
+- New JPA repositories cover validation job metadata, results, events and audit entities.
+- Ordinary job status/progress reads are repository-backed; the specialized job store retains native PostgreSQL SQL.
+- Pure engines are framework-free and wired through `ModuleEngineConfiguration`.
+- Central `ModuleValidationException` no longer contains HTTP status codes; HTTP mapping remains centralized.
+- ArchUnit coverage expanded from four to eight rules, including engine provider isolation and business-module cycles.
+
 ## Audit summary
 
 - Phase 0 baseline and the Spring foundation are present.
 - Java 21 is the production/Maven target.
 - Spring Boot, Maven, PostgreSQL, Flyway, JPA, Redis, Actuator, security and Testcontainers are configured.
-- The Java suite currently passes 31 tests with no failures or skips, including 4 ArchUnit rules.
+- The Java suite passes 35 tests with no failures or skips, including 8 ArchUnit rules.
 - Git has unrelated pre-existing modifications in extension, frontend and VSIX files. The audit did not revert or overwrite them.
 - `db49548f8488c464d2fbe9e0466dd03ab635666a` remains the documented legacy oracle.
 
@@ -72,12 +91,12 @@ No native-to-forwarded route retirement has occurred. Retirement remains blocked
 
 ## Verification evidence
 
-- Java: JDK 21.0.8 `mvn clean verify` — 31 tests passed, 0 failures, 0 errors, 0 skips.
+- Java: JDK 21.0.8 `mvn clean verify` — 35 tests passed, 0 failures, 0 errors, 0 skips.
 - Maven infrastructure test includes PostgreSQL and Redis Testcontainers.
-- JDK 21.0.8 clean Maven verification passed 31 Java tests, including 4 ArchUnit rules.
+- JDK 21.0.8 clean Maven verification passed 35 Java tests, including 8 ArchUnit rules.
 - The packaged JAR passed a standalone/local startup health smoke check on JDK 21.
 - Existing Node suite passed: 12 run-tests, 61 workflow tests, 2 diagnose tests, and 62 Node test runner subtests.
-- API tracker documents 13 fully native operations, two native demo/live opt-in operations, two demo-native operations and nine forwarded operations.
+- API tracker documents 17 fully native operations and nine forwarded operations after Milestone 2.1.
 - Existing Node and PowerShell verification commands remain listed in [backend/README.md](../../backend/README.md).
 
 ## Next reversible implementation action

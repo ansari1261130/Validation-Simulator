@@ -28,9 +28,6 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import org.springframework.stereotype.Component;
-
-@Component
 public class CsvExcelParser {
     private static final int MAX_BYTES = 25 * 1024 * 1024;
     private static final int MAX_ROWS = 100_000;
@@ -260,6 +257,6 @@ public class CsvExcelParser {
     }
 
     private static ModuleValidationException invalid(String message) {
-        return new ModuleValidationException(400, message);
+        return ModuleValidationException.badRequest(message);
     }
 }

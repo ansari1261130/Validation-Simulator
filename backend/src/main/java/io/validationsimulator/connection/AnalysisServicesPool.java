@@ -25,6 +25,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
@@ -35,7 +36,6 @@ import java.util.concurrent.TimeoutException;
 
 @Service
 @EnableScheduling
-@Profile("entra & entra-discovery & analysis-services")
 public class AnalysisServicesPool {
     private static final int MAX_WORKERS = 8;
     private static final int MAX_LINE = 4 * 1024 * 1024;
@@ -104,7 +104,10 @@ public class AnalysisServicesPool {
     private JsonNode execute(Owner owner, String server, String token, Instant expires, Command command,
                              int timeoutSeconds) throws IOException, InterruptedException {
         if (!approved(server)) throw new SecurityException("Analysis Services destination is not approved.");
-        if (token == null || token.isBlank() || expires == null || !Instant.now().plusSeconds(30).isBefore(expires))
+        boolean delegatedServer = server.toLowerCase(Locale.ROOT).startsWith("powerbi://")
+                || server.toLowerCase(Locale.ROOT).startsWith("asazure://");
+        if (delegatedServer && (token == null || token.isBlank() || expires == null
+                || !Instant.now().plusSeconds(30).isBefore(expires)))
             throw new SecurityException("A current delegated Power BI grant is required.");
         var key = new Key(owner, server, command.catalog(), digest(token));
         Slot slot = borrow(key, expires);
@@ -129,9 +132,17 @@ public class AnalysisServicesPool {
     }
 
     private boolean approved(String server) {
-        if (server == null || !destinations.contains(server) || server.indexOf(';') >= 0) return false;
+        if (server == null || server.indexOf(';') >= 0) return false;
+        if (destinations.contains(server)) {
+            if (!server.matches("(?i)^((powerbi|asazure)://).+")) return true;
+        }
+        if (!destinations.contains(server)) return false;
         try {
             var uri = URI.create(server);
+            if ("asazure".equalsIgnoreCase(uri.getScheme())) {
+                return uri.getHost() != null && uri.getPort() == -1 && uri.getRawUserInfo() == null
+                        && uri.getRawQuery() == null && uri.getRawFragment() == null;
+            }
             return "powerbi".equalsIgnoreCase(uri.getScheme()) && "api.powerbi.com".equalsIgnoreCase(uri.getHost())
                     && uri.getPort() == -1 && uri.getRawUserInfo() == null && uri.getRawQuery() == null
                     && uri.getRawFragment() == null && uri.getRawPath().matches("/v1\\.0/myorg/[^/]+");

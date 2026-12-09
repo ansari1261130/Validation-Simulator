@@ -90,8 +90,18 @@ public final class DaxGenerator {
                 + (group.isEmpty() ? "" : "\nORDER BY " + String.join(", ", group.stream().map(DaxGenerator::column).toList()));
     }
 
-    static String values(JsonNode table, JsonNode column, JsonNode search, double limit) {
+    public static String values(JsonNode table, JsonNode column, JsonNode search, double limit) {
+        if (table.isTextual() && column.isTextual()) {
+            return values(table.textValue(), column.textValue(), search, limit);
+        }
         String ref = column(table, column);
+        String values = "VALUES(" + ref + ")";
+        if (truthy(search)) values = "FILTER(" + values + ", CONTAINSSTRING(" + ref + " & \"\", " + literal(search, "string") + "))";
+        return "EVALUATE\nTOPN(" + numberText(limit + 1) + ", " + values + ", " + ref + ", ASC)\nORDER BY " + ref;
+    }
+
+    public static String values(String table, String column, JsonNode search, double limit) {
+        String ref = "'" + table.replace("'", "''") + "'" + "[" + column.replace("]", "]]") + "]";
         String values = "VALUES(" + ref + ")";
         if (truthy(search)) values = "FILTER(" + values + ", CONTAINSSTRING(" + ref + " & \"\", " + literal(search, "string") + "))";
         return "EVALUATE\nTOPN(" + numberText(limit + 1) + ", " + values + ", " + ref + ", ASC)\nORDER BY " + ref;

@@ -1,9 +1,10 @@
-package io.validationsimulator.jobs;
+package io.validationsimulator.jobs.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.validationsimulator.modules.notebook.service.NotebookService;
+import io.validationsimulator.jobs.service.NotebookJobService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
@@ -25,13 +26,11 @@ import java.util.UUID;
 @Profile("entra & jobs")
 class NotebookJobController {
     private static final int LIMIT = 5 * 1024 * 1024;
-    private final NotebookJobStore store;
-    private final NotebookService comparator;
+    private final NotebookJobService service;
     private final ObjectMapper mapper;
 
-    NotebookJobController(NotebookJobStore store, NotebookService comparator, ObjectMapper mapper) {
-        this.store = store;
-        this.comparator = comparator;
+    NotebookJobController(NotebookJobService service, ObjectMapper mapper) {
+        this.service = service;
         this.mapper = mapper;
     }
 
@@ -45,43 +44,47 @@ class NotebookJobController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Supply an Idempotency-Key of 1 to 128 characters.");
         byte[] bytes = request.getInputStream().readNBytes(LIMIT + 1);
         if (bytes.length > LIMIT) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Notebook job payload exceeds 5 MB.");
-        var descriptor = mapper.createObjectNode();
+        JsonNode descriptor;
         try {
             var data = mapper.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(bytes);
             if (!data.path("persistInput").isBoolean() || !data.path("persistInput").booleanValue())
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Durable notebook jobs require persistInput=true.");
-            descriptor.set("a", comparator.durableInput(data.path("a")));
-            descriptor.set("b", comparator.durableInput(data.path("b")));
+            descriptor = service.descriptor(data);
         } catch (JsonProcessingException invalidJson) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid JSON body.");
         } catch (ResponseStatusException invalidDocument) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalidDocument.getReason());
         }
-        var job = store.submit(owner, key, descriptor);
+        var job = service.submit(owner.tenant(), owner.user(), key, descriptor);
         return Map.of("id", job.id(), "state", job.state());
     }
 
     @GetMapping("/api/v1/jobs/notebooks/{id}")
     Map<String, Object> status(@AuthenticationPrincipal OidcUser user, @PathVariable UUID id) {
-        return store.status(owner(user), id);
+        var owner = owner(user);
+        return service.status(owner.tenant(), owner.user(), id);
     }
 
     @GetMapping("/api/v1/jobs/notebooks/{id}/progress")
     List<Map<String, Object>> progress(@AuthenticationPrincipal OidcUser user, @PathVariable UUID id) {
-        return store.progress(owner(user), id);
+        var owner = owner(user);
+        return service.progress(owner.tenant(), owner.user(), id);
     }
 
     @PostMapping("/api/v1/jobs/notebooks/{id}/cancel")
     Map<String, Object> cancel(@AuthenticationPrincipal OidcUser user, @PathVariable UUID id) {
-        return Map.of("id", id, "state", store.cancel(owner(user), id));
+        var owner = owner(user);
+        return Map.of("id", id, "state", service.cancel(owner.tenant(), owner.user(), id));
     }
 
-    private static NotebookJobStore.Owner owner(OidcUser user) {
+    private static Owner owner(OidcUser user) {
         try {
-            return new NotebookJobStore.Owner(UUID.fromString(user.getClaimAsString("tid")),
+            return new Owner(UUID.fromString(user.getClaimAsString("tid")),
                     UUID.fromString(user.getClaimAsString("oid")));
         } catch (IllegalArgumentException | NullPointerException failure) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Entra tenant and user identity required.");
         }
     }
+
+    private record Owner(UUID tenant, UUID user) {}
 }

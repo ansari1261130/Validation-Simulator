@@ -17,11 +17,9 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import io.validationsimulator.compatibility.LegacySequenceDiff;
-import org.springframework.stereotype.Component;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-@Component
 public class NotebookComparisonEngine {
     private static final int MAX_TEXT = 2 * 1024 * 1024;
     private static final Set<String> TYPES = Set.of("code", "markdown", "raw");
@@ -41,14 +39,14 @@ public class NotebookComparisonEngine {
 
     public ObjectNode importFiles(JsonNode files) {
         if (!files.isArray() || files.isEmpty() || files.size() > 10)
-            throw new ModuleValidationException(400, "Upload between 1 and 10 notebook files per batch.");
+            throw ModuleValidationException.badRequest("Upload between 1 and 10 notebook files per batch.");
         var result = mapper.createObjectNode();
         var items = result.putArray("items");
         var documents = result.putArray("documents");
         for (var file : files) {
             String name = file.path("name").textValue();
             if (name == null || !FILE.matcher(name).find())
-                throw new ModuleValidationException(400, "Upload .ipynb or .py notebook files.");
+                throw ModuleValidationException.badRequest("Upload .ipynb or .py notebook files.");
             String filename = name.substring(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1);
             String format = filename.substring(filename.lastIndexOf('.')).toLowerCase(Locale.ROOT);
             ObjectNode document;
@@ -56,7 +54,7 @@ public class NotebookComparisonEngine {
                 document = parseDocument(file.path("text").textValue(), format);
                 document.set("cells", mapper.valueToTree(cells(document)));
             } catch (ModuleValidationException failure) {
-                throw new ModuleValidationException(400, filename + ": " + failure.getMessage());
+                throw ModuleValidationException.badRequest(filename + ": " + failure.getMessage());
             }
             String id = UUID.randomUUID().toString();
             items.addObject().put("id", id).put("name", FILE.matcher(filename).replaceFirst(""))
@@ -325,6 +323,6 @@ public class NotebookComparisonEngine {
     }
 
     private static ModuleValidationException invalid(String error) {
-        return new ModuleValidationException(500, error);
+        return ModuleValidationException.internalError(error);
     }
 }

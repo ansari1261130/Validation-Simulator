@@ -11,6 +11,7 @@ import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import io.validationsimulator.identity.controller.IdentityController;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
@@ -22,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(IdentityController.class)
-@Import(SecurityConfiguration.class)
+@Import({SecurityConfiguration.class, IdentityService.class})
 @ActiveProfiles("entra")
 class EntraFlowTest {
     @Autowired MockMvc mvc;

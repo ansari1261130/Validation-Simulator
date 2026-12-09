@@ -15,6 +15,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import io.validationsimulator.common.exception.ModuleValidationException;
+import io.validationsimulator.discovery.DiscoveryService;
 
 public final class LegacyResponse {
     private LegacyResponse() {
@@ -47,9 +48,18 @@ class LegacyErrors {
                 Map.of("error", Objects.requireNonNullElse(failure.getReason(), "Request failed")));
     }
 
+    @ExceptionHandler(DiscoveryService.DiscoveryAuthorizationException.class)
+    void discoveryAuthorization(DiscoveryService.DiscoveryAuthorizationException failure,
+                                HttpServletResponse response) throws IOException {
+        LegacyResponse.write(mapper, response, 409, Map.of(
+                "error", "Delegated authorization required.",
+                "authorizationUrl", "/oauth2/authorization/" + failure.registration()));
+    }
+
     @ExceptionHandler(ModuleValidationException.class)
     void moduleFailure(ModuleValidationException failure, HttpServletResponse response) throws IOException {
-        LegacyResponse.write(mapper, response, failure.status(), Map.of("error", failure.getMessage()));
+        int status = failure.kind() == ModuleValidationException.Kind.BAD_REQUEST ? 400 : 500;
+        LegacyResponse.write(mapper, response, status, Map.of("error", failure.getMessage()));
     }
 
     @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class})

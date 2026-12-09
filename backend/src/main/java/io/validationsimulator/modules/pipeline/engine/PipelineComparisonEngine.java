@@ -20,10 +20,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.validationsimulator.common.exception.ModuleValidationException;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import io.validationsimulator.modules.notebook.service.NotebookService;
-import org.springframework.stereotype.Component;
+import io.validationsimulator.modules.notebook.engine.NotebookComparisonEngine;
 
-@Component
 public class PipelineComparisonEngine {
     private static final int MAX_DEFINITION_BYTES = 2 * 1024 * 1024;
     private static final List<String> BRANCHES =
@@ -34,9 +32,9 @@ public class PipelineComparisonEngine {
             .thenComparing(Comparator.naturalOrder());
 
     private final ObjectMapper mapper;
-    private final NotebookService notebooks;
+    private final NotebookComparisonEngine notebooks;
 
-    public PipelineComparisonEngine(ObjectMapper mapper, NotebookService notebooks) {
+    public PipelineComparisonEngine(ObjectMapper mapper, NotebookComparisonEngine notebooks) {
         this.mapper = mapper;
         this.notebooks = notebooks;
     }
@@ -246,6 +244,6 @@ public class PipelineComparisonEngine {
     }
 
     private static ModuleValidationException invalid(String message) {
-        return new ModuleValidationException(500, message);
+        return ModuleValidationException.internalError(message);
     }
 }

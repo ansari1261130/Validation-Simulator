@@ -1,4 +1,4 @@
-package io.validationsimulator.jobs;
+package io.validationsimulator.jobs.repository;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @Repository
@@ -30,10 +29,6 @@ public class NotebookJobStore {
 
     @Transactional
     public Job submit(Owner owner, String key, JsonNode input) {
-        jdbc.update("""
-                insert into user_profile(id, tenant_id, owner_id) values (?, ?, ?)
-                on conflict (tenant_id, owner_id) do nothing
-                """, UUID.randomUUID(), owner.tenant(), owner.user());
         UUID id = UUID.randomUUID();
         int inserted = jdbc.update("""
                 insert into validation_job(tenant_id, owner_id, id, kind, state, idempotency_key, input_version, input_descriptor)
@@ -51,25 +46,6 @@ public class NotebookJobStore {
                 owner.tenant(), owner.user(), key);
         if (!existing.input().equals(input)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Idempotency key already used for a different request.");
         return existing;
-    }
-
-    public Map<String, Object> status(Owner owner, UUID id) {
-        return jdbc.query("""
-                select j.state,j.attempt_count,r.payload from validation_job j
-                left join validation_job_result r on (r.tenant_id,r.owner_id,r.job_id)=(j.tenant_id,j.owner_id,j.id)
-                where j.tenant_id=? and j.owner_id=? and j.id=? and j.kind='NOTEBOOK'
-                """, (r, n) -> Map.<String, Object>of("id", id, "state", r.getString(1), "attempts", r.getInt(2),
-                "result", r.getString(3) == null ? json.nullNode() : read(r.getString(3))),
-                owner.tenant(), owner.user(), id).stream().findFirst().orElseThrow(NotebookJobStore::notFound);
-    }
-
-    public List<Map<String, Object>> progress(Owner owner, UUID id) {
-        status(owner, id);
-        return jdbc.query("""
-                select event_seq,event_type,created_at from validation_job_event
-                where tenant_id=? and owner_id=? and job_id=? order by event_seq
-                """, (r, n) -> Map.of("sequence", r.getLong(1), "state", r.getString(2),
-                "at", r.getTimestamp(3).toInstant()), owner.tenant(), owner.user(), id);
     }
 
     @Transactional

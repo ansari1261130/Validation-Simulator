@@ -6,11 +6,11 @@ Baseline reference `db49548f8488c464d2fbe9e0466dd03ab635666a`. Native indicates 
 | --- | --- | --- |
 | 1 | GET /api/health | Native |
 | 2 | GET /api/config | Native in local profile |
-| 3 | POST /api/connect | Native for demo and opted-in delegated Power BI XMLA connections. Local live requests still forward. |
+| 3 | POST /api/connect | Native for demo, local/manual and delegated Power BI XMLA connections. |
 | 4 | POST /api/prereqs | Native in local profile |
-| 5 | POST /api/schema | Native for demo and opted-in delegated Power BI XMLA connections. Local live requests still forward. |
-| 6 | POST /api/values | Native for demo connections, forwarded for live connections in local profile |
-| 7 | POST /api/pivot | Native for demo connections, forwarded for live connections in local profile |
+| 5 | POST /api/schema | Native for demo, local/manual and delegated Power BI XMLA connections. |
+| 6 | POST /api/values | Native for demo, Power BI REST, Azure/on-premises Analysis Services. |
+| 7 | POST /api/pivot | Native for demo, Power BI REST, Azure/on-premises Analysis Services. |
 | 8 | POST /api/aliases | Native in local profile |
 | 9 | POST /api/files/import | Native |
 | 10 | POST /api/models/metadata | Forwarded |
@@ -35,11 +35,17 @@ The native alias and inventory paths share the original ordering and matching ru
 
 ## Increment verification
 
-Delegated connect and schema use the server-managed Power BI grant in the `entra,entra-discovery,analysis-services` profiles. The process pool passes catalog, DAX and row limits to the existing PowerShell worker. Values and pivot do not yet use that transport. Mocked workers cover dispatch and per-catalog reuse. Live Power BI XMLA and manual server checks remain pending. The fully native count remains 13.
+## Milestone 2.1
 
-The Java 21 increment implements demo catalog and schema discovery, member lookup and pivot evaluation in Spring. The original DAX and demo modules remain the regression oracle. The count is 13 fully native, four demo-native with local live fallback, and nine forwarded.
-
-- On JDK 21.0.8, Maven verification passed 24 tests with zero failures and skips, including the frozen pivot and values DAX fixtures. The packaged JAR passed 43 Golden Master exchanges covering all 26 legacy operations with an isolated PostgreSQL and Redis Compose stack. The Node regression suite and Node reference replay also passed.
+- `POST /api/connect`, `/api/schema`, `/api/values`, and `/api/pivot` are native for demo and live implementations.
+- Power BI `powerbi://` endpoints use `PowerBiRestProvider` with executeQueries.
+- Azure `asazure://` and manual Analysis Services endpoints use `AnalysisServicesPool` and the existing PowerShell/ADOMD worker.
+- Delegated Enta execution uses the server-managed Power BI grant.
+- Local/manual execution preserves pasted-token and Windows-integrated behavior.
+- Live Microsoft tenant verification remains deferred; mocked provider and worker tests cover transport dispatch.
+- Milestone 2.1 implementation count: 17 fully native operations and nine forwarded operations.
+- JDK 21.0.8 Maven verification passed 37 tests with zero failures, errors or skips.
+- The packaged JAR and direct Node each passed 43 Golden Master exchanges covering all 26 operations.
 
 ### Previous checkpoint
 

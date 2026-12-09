@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import io.validationsimulator.modules.pipeline.engine.PipelineComparisonEngine;
 import io.validationsimulator.modules.notebook.engine.NotebookComparisonEngine;
-import io.validationsimulator.modules.notebook.service.NotebookService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -12,7 +11,7 @@ class NativePipelineTest {
     @Test
     void nestedNotebookIdentityAndDefinitionChangesAreDistinguished() {
         var mapper = new ObjectMapper();
-        var controller = new PipelineComparisonEngine(mapper, new NotebookService(new NotebookComparisonEngine(mapper)));
+        var controller = new PipelineComparisonEngine(mapper, new NotebookComparisonEngine(mapper));
         var a = mapper.createObjectNode().put("text", """
                 {"properties":{"activities":[{"name":"Loop","typeProperties":{"activities":[{"name":"A/B","type":"TridentNotebook","policy":null}]}}]}}
                 """);

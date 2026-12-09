@@ -6,7 +6,8 @@ import java.util.concurrent.TimeUnit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.validationsimulator.modules.notebook.service.NotebookService;
-import io.validationsimulator.jobs.NotebookJobStore;
+import io.validationsimulator.jobs.repository.NotebookJobStore;
+import io.validationsimulator.jobs.service.NotebookJobService;
 import io.validationsimulator.profile.UserProfile;
 import io.validationsimulator.profile.UserProfileRepository;
 import org.junit.jupiter.api.Test;
@@ -67,6 +68,8 @@ class FoundationInfrastructureTest {
     @Autowired
     NotebookJobStore jobs;
     @Autowired
+    NotebookJobService jobService;
+    @Autowired
     NotebookService notebooks;
     @MockitoBean
     ClientRegistrationRepository registrations;
@@ -121,12 +124,12 @@ class FoundationInfrastructureTest {
         var input = mapper.createObjectNode();
         input.putObject("a").putArray("cells").addObject().put("type", "code").put("text", "print(1)");
         input.putObject("b").putArray("cells").addObject().put("type", "code").put("text", "print(2)");
-        var job = jobs.submit(owner, "fixture", input);
-        assertThat(jobs.submit(owner, "fixture", input).id()).isEqualTo(job.id());
-        assertThatThrownBy(() -> jobs.submit(owner, "fixture", mapper.createObjectNode()))
+        var job = jobService.submit(owner.tenant(), owner.user(), "fixture", input);
+        assertThat(jobService.submit(owner.tenant(), owner.user(), "fixture", input).id()).isEqualTo(job.id());
+        assertThatThrownBy(() -> jobService.submit(owner.tenant(), owner.user(), "fixture", mapper.createObjectNode()))
                 .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
                 .hasMessageContaining("409");
-        assertThatThrownBy(() -> jobs.status(differentOwner, job.id()))
+        assertThatThrownBy(() -> jobService.status(differentOwner.tenant(), differentOwner.user(), job.id()))
                 .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
                 .hasMessageContaining("404");
         var stale = jobs.claim();
@@ -136,21 +139,21 @@ class FoundationInfrastructureTest {
         var recovered = jobs.claim();
         assertThat(recovered.fence()).isGreaterThan(stale.fence());
         jobs.complete(stale, mapper.createObjectNode().put("stale", true), false);
-        assertThat(jobs.status(owner, job.id()).get("state")).isEqualTo("RUNNING");
+        assertThat(jobService.status(owner.tenant(), owner.user(), job.id()).get("state")).isEqualTo("RUNNING");
         jobs.complete(recovered, notebooks.compareDocuments(recovered.input().path("a"), recovered.input().path("b")), false);
-        assertThat(jobs.status(owner, job.id()).get("state")).isEqualTo("SUCCEEDED");
-        assertThat(jobs.progress(owner, job.id())).extracting(event -> event.get("state"))
+        assertThat(jobService.status(owner.tenant(), owner.user(), job.id()).get("state")).isEqualTo("SUCCEEDED");
+        assertThat(jobService.progress(owner.tenant(), owner.user(), job.id())).extracting(event -> event.get("state"))
                 .containsExactly("QUEUED", "RUNNING", "RUNNING", "SUCCEEDED");
         assertThat(jdbc.queryForObject("select count(*) from validation_job_result where job_id=?", Integer.class, job.id())).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from audit_event where target_id=?", Integer.class, job.id())).isEqualTo(4);
 
-        var toCancel = jobs.submit(owner, "cancel-fixture", input);
+        var toCancel = jobService.submit(owner.tenant(), owner.user(), "cancel-fixture", input);
         var claimed = jobs.claim();
         assertThat(claimed.id()).isEqualTo(toCancel.id());
         assertThat(jobs.cancel(owner, toCancel.id())).isEqualTo("CANCELLATION_REQUESTED");
         assertThat(jobs.stillRunning(claimed)).isFalse();
         jobs.complete(claimed, mapper.createObjectNode(), false);
-        assertThat(jobs.status(owner, toCancel.id()).get("state")).isEqualTo("CANCELLED");
+        assertThat(jobService.status(owner.tenant(), owner.user(), toCancel.id()).get("state")).isEqualTo("CANCELLED");
         assertThat(jdbc.queryForObject("select count(*) from validation_job_result where job_id=?", Integer.class, toCancel.id())).isZero();
     }
 

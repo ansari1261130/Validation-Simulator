@@ -2,6 +2,7 @@ package io.validationsimulator.discovery;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.validationsimulator.discovery.cache.MetadataCache;
+import io.validationsimulator.discovery.controller.DelegatedDiscoveryController;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -21,7 +22,8 @@ class DelegatedDiscoveryControllerTest {
         var inventory = mock(MicrosoftInventory.class);
         var clients = mock(OAuth2AuthorizedClientManager.class);
         when(clients.authorize(any())).thenThrow(new ClientAuthorizationRequiredException("fabric"));
-        var controller = new DelegatedDiscoveryController(inventory, clients, mock(MetadataCache.class), new ObjectMapper());
+        var discovery = new DiscoveryService(inventory, clients, mock(MetadataCache.class), new ObjectMapper());
+        var controller = new DelegatedDiscoveryController(discovery);
         var response = controller.workspaces("fabric", new TestingAuthenticationToken("synthetic", null),
                 new MockHttpServletRequest(), new MockHttpServletResponse());
         assertThat(response.getStatusCode().value()).isEqualTo(409);

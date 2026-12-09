@@ -16,6 +16,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import io.validationsimulator.modules.pivot.service.DemoPivotService;
+import io.validationsimulator.modules.pivot.service.LivePivotService;
+import io.validationsimulator.connection.AnalysisServicesPool;
+import io.validationsimulator.connection.PowerBiRestProvider;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -39,10 +42,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({LegacyController.class, LegacyForwardingController.class, io.validationsimulator.modules.pivot.controller.PivotController.class})
-@Import({SecurityConfiguration.class, DemoPivotService.class})
+@Import({SecurityConfiguration.class, DemoPivotService.class, LivePivotService.class})
 @EnableConfigurationProperties(LegacySettings.class)
 @ActiveProfiles("local")
 class LegacyApiTest {
+    @MockitoBean
+    AnalysisServicesPool analysisServicesPool;
+    @MockitoBean
+    PowerBiRestProvider powerBiRestProvider;
     @TempDir
     static Path configuration;
 

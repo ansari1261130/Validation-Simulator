@@ -1,6 +1,7 @@
-package io.validationsimulator.identity;
+package io.validationsimulator.identity.controller;
 
-import java.util.LinkedHashMap;
+import io.validationsimulator.identity.IdentityService;
+
 import java.util.Map;
 
 import org.springframework.context.annotation.Profile;
@@ -12,14 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Profile("entra")
-class IdentityController {
+public class IdentityController {
+    private final IdentityService service;
+
+    public IdentityController(IdentityService service) {
+        this.service = service;
+    }
+
     @GetMapping("/api/identity/profile")
-    Map<String, Object> profile(@AuthenticationPrincipal OidcUser user) {
-        var profile = new LinkedHashMap<String, Object>();
-        profile.put("tenantId", user.getClaimAsString("tid"));
-        profile.put("userId", user.getClaimAsString("oid"));
-        profile.put("displayName", user.getFullName());
-        return profile;
+    Object profile(@AuthenticationPrincipal OidcUser user) {
+        return service.profile(user);
     }
 
     @GetMapping("/api/identity/csrf")

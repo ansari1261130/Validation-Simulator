@@ -8,9 +8,6 @@ import java.io.IOException;
 import io.validationsimulator.compatibility.LegacySequenceDiff;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
-import org.springframework.stereotype.Component;
-
-@Component
 public class SemanticModelDiffEngine {
     private static final String WORD = "a-zA-Z0-9_\\u00AD\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02C6\\u02C8-\\u02D7\\u02DE-\\u02FF\\u1E00-\\u1EFF";
     private static final Pattern TOKENS = Pattern.compile("\\r?\\n|[" + WORD
@@ -23,7 +20,7 @@ public class SemanticModelDiffEngine {
 
     public ObjectNode compare(String a, String b) {
         if (a == null || b == null || a.length() + b.length() > 2_000_000)
-            throw new ModuleValidationException(500,
+            throw ModuleValidationException.internalError(
                     "Diff inputs must be text with at most 2,000,000 combined characters.");
         var result = mapper.createObjectNode();
         var left = result.putArray("A");
@@ -57,7 +54,7 @@ public class SemanticModelDiffEngine {
                 }
             }
         } catch (IllegalArgumentException failure) {
-            throw new ModuleValidationException(500, COMPLEX);
+            throw ModuleValidationException.internalError(COMPLEX);
         }
         return result;
     }

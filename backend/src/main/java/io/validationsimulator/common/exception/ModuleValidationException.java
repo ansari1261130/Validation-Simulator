@@ -1,14 +1,24 @@
 package io.validationsimulator.common.exception;
 
 public class ModuleValidationException extends RuntimeException {
-    private final int status;
+    public enum Kind { BAD_REQUEST, INTERNAL_ERROR }
 
-    public ModuleValidationException(int status, String message) {
+    private final Kind kind;
+
+    public ModuleValidationException(Kind kind, String message) {
         super(message);
-        this.status = status;
+        this.kind = kind;
     }
 
-    public int status() {
-        return status;
+    public static ModuleValidationException badRequest(String message) {
+        return new ModuleValidationException(Kind.BAD_REQUEST, message);
+    }
+
+    public static ModuleValidationException internalError(String message) {
+        return new ModuleValidationException(Kind.INTERNAL_ERROR, message);
+    }
+
+    public Kind kind() {
+        return kind;
     }
 }
